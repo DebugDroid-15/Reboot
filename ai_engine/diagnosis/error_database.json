@@ -1,0 +1,44 @@
+{
+  "voltage_regulator_failure": {
+    "fault_code": "ERR_VREG_THERMAL",
+    "name": "Voltage Regulation Failure",
+    "symptoms": [
+      "power_filter_health_low",
+      "high_temperature",
+      "unstable_voltage"
+    ],
+    "severity": "critical",
+    "affected_system": "power_filter",
+    "repair": [
+      "Replace voltage regulator",
+      "Check filter capacitors",
+      "Verify output voltage"
+    ]
+  },
+  "component_damage": {
+    "fault_code": "ERR_COMPONENT_DAMAGE",
+    "name": "Component Physical Damage",
+    "symptoms": [
+      "component_health_failed"
+    ],
+    "severity": "warning",
+    "affected_system": "unknown",
+    "repair": [
+      "Inspect damaged component",
+      "Replace if required"
+    ]
+  },
+  "power_failure": {
+    "fault_code": "ERR_POWER_FAILURE",
+    "name": "Power System Failure",
+    "symptoms": [
+      "power_filter_failed"
+    ],
+    "severity": "critical",
+    "affected_system": "power_filter",
+    "repair": [
+      "Check power input",
+      "Replace damaged power components"
+    ]
+  }
+}

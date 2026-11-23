@@ -1,0 +1,78 @@
+{
+  "board_id": "arduino_uno_healthy",
+  "name": "Arduino UNO R3 (Healthy)",
+  "components": [
+    {
+      "name": "ATmega328P",
+      "type": "MCU",
+      "role": "Processing Core",
+      "subsystem": "Processing",
+      "location": [0.45, 0.55, 0.90, 0.70],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "ATmega16U2",
+      "type": "USB-UART",
+      "role": "USB Communication",
+      "subsystem": "Communication",
+      "location": [0.30, 0.28, 0.39, 0.38],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "AMS1117-5.0",
+      "type": "LDO",
+      "role": "5V Voltage Regulator",
+      "subsystem": "Power",
+      "location": [0.18, 0.55, 0.26, 0.65],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "16MHz Crystal",
+      "type": "Oscillator",
+      "role": "Clock Source",
+      "subsystem": "Processing",
+      "location": [0.27, 0.43, 0.41, 0.53],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "USB Connector",
+      "type": "Connector",
+      "role": "USB Interface",
+      "subsystem": "Communication",
+      "location": [0.10, 0.10, 0.25, 0.20],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "DC Barrel Jack",
+      "type": "Connector",
+      "role": "Power Input",
+      "subsystem": "Power",
+      "location": [0.05, 0.80, 0.15, 0.90],
+      "health": "Healthy",
+      "importance": "Medium"
+    },
+    {
+      "name": "Power Filtering Capacitors",
+      "type": "Capacitor",
+      "role": "Power Filtering",
+      "subsystem": "Power",
+      "location": [0.20, 0.60, 0.30, 0.70],
+      "health": "Healthy",
+      "importance": "Medium"
+    },
+    {
+      "name": "GPIO Headers",
+      "type": "Connector",
+      "role": "I/O Expansion",
+      "subsystem": "I/O",
+      "location": [0.60, 0.80, 0.95, 0.95],
+      "health": "Healthy",
+      "importance": "Medium"
+    }
+  ]
+}
