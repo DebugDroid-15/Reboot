@@ -1,0 +1,51 @@
+{
+  "board_id": "arduino_mega",
+  "name": "Arduino Mega 2560 R3",
+  "components": [
+    {
+      "name": "ATmega2560",
+      "type": "MCU",
+      "role": "High-Density AVR Processing Core",
+      "subsystem": "Processing",
+      "region": [0.55, 0.40, 0.85, 0.75],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "ATmega16U2",
+      "type": "USB-UART",
+      "role": "USB Protocol Controller",
+      "subsystem": "Communication",
+      "region": [0.20, 0.15, 0.35, 0.30],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "AMS1117-5.0",
+      "type": "LDO",
+      "role": "5V Main Voltage Regulator",
+      "subsystem": "Power",
+      "region": [0.12, 0.40, 0.22, 0.55],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "16MHz Crystal",
+      "type": "Oscillator",
+      "role": "Main System Resonator",
+      "subsystem": "Processing",
+      "region": [0.45, 0.45, 0.55, 0.55],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "Extended GPIO Headers",
+      "type": "Connector",
+      "role": "54 Digital / 16 Analog I/O Matrix",
+      "subsystem": "Input/Output",
+      "region": [0.88, 0.10, 0.98, 0.90],
+      "health": "Healthy",
+      "importance": "High"
+    }
+  ]
+}

@@ -288,5 +288,24 @@ DEMO_BOARDS = {
 }
 
 def get_demo_board(board_type: str, condition: str = "healthy"):
-    key = f"{board_type}_{condition}"
-    return DEMO_BOARDS.get(key, DEMO_BOARDS["arduino_uno_healthy"])
+    # Normalize condition alias
+    clean_cond = condition.lower()
+    if clean_cond in ["damaged", "power_failure", "failure"]:
+        clean_cond = "power_failure"
+    elif clean_cond in ["degraded", "firmware_corrupt"]:
+        clean_cond = "firmware_corrupt"
+    elif clean_cond in ["critical", "unknown_fault"]:
+        clean_cond = "unknown_fault"
+    else:
+        clean_cond = "healthy"
+        
+    key = f"{board_type}_{clean_cond}"
+    if key in DEMO_BOARDS:
+        return DEMO_BOARDS[key].copy()
+    
+    # Fallback to general condition pattern
+    for k in DEMO_BOARDS:
+        if clean_cond in k:
+            return DEMO_BOARDS[k].copy()
+            
+    return DEMO_BOARDS["arduino_uno_healthy"].copy()

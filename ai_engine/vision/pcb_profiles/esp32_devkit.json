@@ -1,0 +1,51 @@
+{
+  "board_id": "esp32_devkit",
+  "name": "ESP32 DevKit V1 (30-Pin)",
+  "components": [
+    {
+      "name": "ESP32-WROOM-32",
+      "type": "MCU",
+      "role": "Dual-Core WiFi/BLE SoC",
+      "subsystem": "Processing",
+      "region": [0.25, 0.40, 0.75, 0.85],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "CP2102 / CH340",
+      "type": "USB-UART",
+      "role": "USB Bridge & Auto-Programmer",
+      "subsystem": "Communication",
+      "region": [0.35, 0.15, 0.65, 0.35],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "AMS1117-3.3",
+      "type": "LDO",
+      "role": "3.3V System Voltage Regulator",
+      "subsystem": "Power",
+      "region": [0.10, 0.20, 0.30, 0.35],
+      "health": "Healthy",
+      "importance": "Critical"
+    },
+    {
+      "name": "Micro-USB Port",
+      "type": "Connector",
+      "role": "5V Power & Telemetry Port",
+      "subsystem": "Communication",
+      "region": [0.38, 0.02, 0.62, 0.14],
+      "health": "Healthy",
+      "importance": "High"
+    },
+    {
+      "name": "EN / BOOT Buttons",
+      "type": "Switch",
+      "role": "Hardware Reset & Mode Select",
+      "subsystem": "Input/Output",
+      "region": [0.15, 0.05, 0.85, 0.15],
+      "health": "Healthy",
+      "importance": "Medium"
+    }
+  ]
+}

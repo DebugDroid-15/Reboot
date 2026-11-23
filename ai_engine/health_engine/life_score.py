@@ -1,6 +1,12 @@
 from typing import List, Dict, Any
+from ai_engine.digital_twin.component_database import get_component_info
 
 class HealthAnalyzer:
+    """
+    Computes component-aware, weighted vitals and the Electronic Life Index (ELI).
+    Critical components (MCU, Power Regulators) have higher architectural weight
+    than non-critical components (decoupling passives, status LEDs).
+    """
     def calculate_vitals(self, detections: List[Dict[str, Any]]) -> dict:
         total_components = len(detections)
         if total_components == 0:
@@ -16,71 +22,101 @@ class HealthAnalyzer:
             }
             
         subsystems_map = {
-            "Power Subsystem": {"status": "Healthy", "components": []},
-            "Processing Subsystem": {"status": "Healthy", "components": []},
-            "Communication Subsystem": {"status": "Healthy", "components": []},
-            "Input/Output Subsystem": {"status": "Healthy", "components": []},
-            "Passive/Other": {"status": "Healthy", "components": []}
+            "Power Subsystem": {"status": "Healthy", "components": [], "critical_penalties": 0, "warning_penalties": 0, "total": 0},
+            "Processing Subsystem": {"status": "Healthy", "components": [], "critical_penalties": 0, "warning_penalties": 0, "total": 0},
+            "Communication Subsystem": {"status": "Healthy", "components": [], "critical_penalties": 0, "warning_penalties": 0, "total": 0},
+            "Input/Output Subsystem": {"status": "Healthy", "components": [], "critical_penalties": 0, "warning_penalties": 0, "total": 0},
+            "Passive & Protection": {"status": "Healthy", "components": [], "critical_penalties": 0, "warning_penalties": 0, "total": 0}
         }
         
         healthy_count = 0
         warning_count = 0
         critical_count = 0
+        total_importance_weight = 0
+        accumulated_health_weight = 0
         
         for det in detections:
-            status = det["status"]
-            name = det["name"]
+            status = det.get("status", "Healthy")
+            name = det.get("name", "Unknown")
             role = det.get("role", "Component")
+            comp_type = det.get("type", "")
+            
+            # Retrieve knowledge specs
+            info = get_component_info(name, comp_type)
+            subsystem_hint = det.get("subsystem") or info.get("subsystem", "Passive & Protection")
+            importance = det.get("importance") or info.get("importance", "Medium")
+            
+            # Map importance to weight
+            weight = 4 if importance == "Critical" else (2.5 if importance == "High" else 1.0)
+            total_importance_weight += weight
             
             if status == "Healthy":
                 healthy_count += 1
+                accumulated_health_weight += (weight * 1.0)
             elif status == "Warning":
                 warning_count += 1
+                accumulated_health_weight += (weight * 0.55)
             else:
                 critical_count += 1
+                accumulated_health_weight += (weight * 0.0)
                 
-            # Assign to subsystem
+            # Classify into standard subsystem
+            sub_key = "Passive & Protection"
+            sub_hint_upper = subsystem_hint.upper()
             role_upper = role.upper()
-            if "POWER" in role_upper or "REGULATOR" in role_upper:
+            
+            if "POWER" in sub_hint_upper or "POWER" in role_upper or "REGULATOR" in role_upper or "LDO" in role_upper:
                 sub_key = "Power Subsystem"
-            elif "PROCESSING" in role_upper or "MCU" in role_upper or "TIMING" in role_upper:
+            elif "PROCESSING" in sub_hint_upper or "MCU" in role_upper or "CORE" in role_upper or "OSCILLATOR" in role_upper or "CLOCK" in role_upper:
                 sub_key = "Processing Subsystem"
-            elif "COMMUNICATION" in role_upper or "USB" in role_upper:
+            elif "COMMUNICATION" in sub_hint_upper or "USB" in role_upper or "UART" in role_upper or "RF" in role_upper or "WIFI" in role_upper:
                 sub_key = "Communication Subsystem"
-            elif "I/O" in role_upper or "CONNECTOR" in role_upper:
+            elif "I/O" in sub_hint_upper or "INPUT/OUTPUT" in sub_hint_upper or "CONNECTOR" in role_upper or "HEADER" in role_upper:
                 sub_key = "Input/Output Subsystem"
-            else:
-                sub_key = "Passive/Other"
                 
             subsystems_map[sub_key]["components"].append(name)
-            if status == "Warning" and subsystems_map[sub_key]["status"] == "Healthy":
-                subsystems_map[sub_key]["status"] = "Warning"
+            subsystems_map[sub_key]["total"] += 1
+            if status == "Warning":
+                subsystems_map[sub_key]["warning_penalties"] += 1
             elif status == "Critical":
-                subsystems_map[sub_key]["status"] = "Critical"
+                subsystems_map[sub_key]["critical_penalties"] += 1
 
+        # Evaluate Subsystem Status
         subsystems = []
         for k, v in subsystems_map.items():
             if v["components"]:
-                subsystems.append({"name": k, "status": v["status"], "components": v["components"]})
-                
-        # Calculate Life Index (0-100) with realistic ranges
-        base_score = 95
-        penalty = (warning_count * 15) + (critical_count * 30)
-        life_index = max(0, min(95, base_score - penalty))
-        
-        # Calculate Vitals with realistic caps
-        def vital_score(sub_status):
-            if sub_status == "Healthy":
-                return 95
-            elif sub_status == "Warning":
-                return 70
-            else:
-                return 30
+                if v["critical_penalties"] > 0:
+                    v["status"] = "Critical"
+                elif v["warning_penalties"] > 0:
+                    v["status"] = "Warning"
+                else:
+                    v["status"] = "Healthy"
+                subsystems.append({
+                    "name": k, 
+                    "status": v["status"], 
+                    "components": list(dict.fromkeys(v["components"]))[:8] # Deduplicate for display
+                })
+
+        # Calculate granular Electronic Life Index (0-100)
+        weighted_ratio = (accumulated_health_weight / total_importance_weight) if total_importance_weight > 0 else 0
+        life_index = int(round(weighted_ratio * 95))
+        life_index = max(5, min(98, life_index))
+
+        # Compute specific vitals scores
+        def calc_sub_score(sub_entry):
+            if sub_entry["total"] == 0:
+                return 85
+            if sub_entry["status"] == "Critical":
+                return max(15, 40 - (sub_entry["critical_penalties"] * 10))
+            if sub_entry["status"] == "Warning":
+                return max(50, 75 - (sub_entry["warning_penalties"] * 8))
+            return 96
+
         vitals = [
-            {"name": "Power Stability", "score": vital_score(subsystems_map["Power Subsystem"]["status"])},
-            {"name": "Processing Core", "score": vital_score(subsystems_map["Processing Subsystem"]["status"])},
-            {"name": "Communication", "score": vital_score(subsystems_map["Communication Subsystem"]["status"])},
-            {"name": "Physical Integrity", "score": min(95, int((healthy_count / total_components) * 95))}
+            {"name": "Power Stability", "score": calc_sub_score(subsystems_map["Power Subsystem"])},
+            {"name": "Processing Core", "score": calc_sub_score(subsystems_map["Processing Subsystem"])},
+            {"name": "Communication", "score": calc_sub_score(subsystems_map["Communication Subsystem"])},
+            {"name": "Physical Integrity", "score": max(20, min(96, int((healthy_count / total_components) * 96)))}
         ]
         
         return {
