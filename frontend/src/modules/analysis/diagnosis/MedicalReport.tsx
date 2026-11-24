@@ -111,6 +111,83 @@ export default function MedicalReport() {
                     )}
                 </div>
             )}
+
+            {/* Phase 7: Cascading Failure Risk Analysis */}
+            {data.cascadingRisks && data.cascadingRisks.length > 0 && (
+                <div className="mt-6 bg-rose-950/20 p-4 border border-rose-500/30 rounded-lg">
+                    <span className="block text-rose-400 font-mono text-xs uppercase tracking-wider mb-2 font-bold flex items-center gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 text-rose-400" />
+                        Cascading Failure Propagation Risk
+                    </span>
+                    <div className="space-y-3">
+                        {data.cascadingRisks.map((risk, rIdx) => (
+                            <div key={rIdx} className="bg-black/60 p-3 rounded border border-rose-500/20">
+                                <div className="flex justify-between items-center mb-1.5">
+                                    <span className="text-white font-mono text-xs font-semibold">{risk.failure_event}</span>
+                                    <span className="text-[10px] font-mono font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">
+                                        {risk.risk_level}
+                                    </span>
+                                </div>
+                                <div className="text-[11px] font-mono text-gray-300 mb-1.5 flex items-center gap-1 flex-wrap">
+                                    <span className="text-gray-500">Path:</span>
+                                    {risk.propagation_path.map((node, nIdx) => (
+                                        <span key={nIdx} className="flex items-center gap-1">
+                                            <span className="text-rose-300 bg-rose-950/40 px-1.5 py-0.5 rounded text-[10px]">{node}</span>
+                                            {nIdx < risk.propagation_path.length - 1 && <span className="text-gray-600">→</span>}
+                                        </span>
+                                    ))}
+                                </div>
+                                <div className="text-[10px] font-mono text-amber-300/90 bg-amber-950/30 p-2 rounded border border-amber-500/20">
+                                    <span className="font-bold">Isolation Safeguard: </span>
+                                    {risk.prevention_isolation_rule}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* Phase 7: Next Most Informative Measurement (NMIM) */}
+            {data.nextInformativeMeasurement && (
+                <div className="mt-6 bg-cyan-950/20 p-4 border border-cyan-500/30 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                        <span className="text-cyan-400 font-mono text-xs uppercase tracking-wider font-bold flex items-center gap-1.5">
+                            <Activity className="w-3.5 h-3.5 text-cyan-400" />
+                            Next Most Informative Measurement (NMIM)
+                        </span>
+                        <span className="text-[10px] font-mono text-cyan-300 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/30">
+                            Priority: {data.nextInformativeMeasurement.priority}
+                        </span>
+                    </div>
+                    <div className="bg-black/60 p-3 rounded border border-cyan-500/20 space-y-2">
+                        <div className="flex justify-between items-center text-xs font-mono">
+                            <span className="text-gray-400">Target Net:</span>
+                            <span className="text-white font-semibold">{data.nextInformativeMeasurement.target_net}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-xs font-mono">
+                            <span className="text-gray-400">Instrument Mode:</span>
+                            <span className="text-cyan-300">{data.nextInformativeMeasurement.instrument_mode}</span>
+                        </div>
+                        <div className="flex justify-between items-center text-xs font-mono">
+                            <span className="text-gray-400">Expected Nominal:</span>
+                            <span className="text-emerald-400">{data.nextInformativeMeasurement.expected_nominal}</span>
+                        </div>
+                        <div className="text-[11px] font-mono text-gray-400 border-t border-gray-800 pt-2">
+                            <span className="text-gray-500 block mb-1">Probe Test Points:</span>
+                            <div className="flex flex-wrap gap-1.5">
+                                {data.nextInformativeMeasurement.probe_test_points.map((pt, pIdx) => (
+                                    <span key={pIdx} className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-[10px] text-gray-200">
+                                        {pt}
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+                        <p className="text-[10px] font-mono text-gray-300 bg-cyan-950/30 p-2 rounded border border-cyan-500/20 leading-relaxed">
+                            {data.nextInformativeMeasurement.rationale}
+                        </p>
+                    </div>
+                </div>
+            )}
         </motion.div>
     );
 }

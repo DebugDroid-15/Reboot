@@ -55,6 +55,10 @@ export interface RepairPlan {
   compatibleAlternatives?: CompatibleAlternative[];
   projectedLifeIndexPostRepair?: number;
   verificationChecklist?: string[];
+  difficultyRating?: string;
+  estimatedReworkTimeMinutes?: number;
+  equipmentRequired?: string[];
+  isolationRule?: string;
 }
 
 export interface EnvironmentalImpactData {
@@ -183,6 +187,53 @@ export interface DatasheetInfo {
   is_verified_datasheet: boolean;
 }
 
+export interface CascadingRisk {
+  failure_event: string;
+  risk_level: string;
+  propagation_path: string[];
+  affected_subsystems: string[];
+  prevention_isolation_rule: string;
+}
+
+export interface NextInformativeMeasurement {
+  target_net: string;
+  probe_test_points: string[];
+  instrument_mode: string;
+  expected_nominal: string;
+  diagnostic_threshold: string;
+  rationale: string;
+  priority: string;
+}
+
+export interface ResurrectionCertificate {
+  certificate_id: string;
+  patient_id: string;
+  board_type: string;
+  repaired_component: string;
+  pre_repair_life_index: number;
+  post_repair_life_index: number;
+  life_index_delta: number;
+  timestamp: string;
+  instrumentation_source: string;
+  calibrated_zero_error: boolean;
+  verified_rails: Array<{
+    net_name: string;
+    measured_value: number;
+    nominal_value: number;
+    tolerance_pct: number;
+    status: string;
+    delta_from_nominal_v: number;
+  }>;
+  resurrection_status: string;
+  safe_for_second_life: boolean;
+  failure_reasons?: string[];
+  recommended_second_life_role: string;
+  diverted_e_waste_grams: number;
+  embodied_carbon_saved_kg: number;
+  salvage_value_preserved_usd: number;
+  resurrection_officer: string;
+}
+
 export interface ElectronicPatient {
   patientId: string;
   boardName: string;
@@ -201,6 +252,9 @@ export interface ElectronicPatient {
   circuitUnderstanding?: CircuitUnderstandingData;
   rootCauseAnalysis?: RootCauseAnalysisData;
   datasheets?: Record<string, DatasheetInfo>;
+  cascadingRisks?: CascadingRisk[];
+  nextInformativeMeasurement?: NextInformativeMeasurement;
+  resurrectionCertificate?: ResurrectionCertificate;
 }
 
 export interface SecondLifeRecommendation {

@@ -25,6 +25,9 @@ from ai_engine.recommendation.repair_engine import IntelligentRepairAssistant
 from ai_engine.digital_twin.pcb_structural_intelligence import PCBStructuralIntelligence
 from ai_engine.circuit.circuit_understanding_engine import get_circuit_understanding_engine
 from ai_engine.datasheet.datasheet_engine import get_datasheet_engine
+from ai_engine.diagnosis.fault_localization_engine import get_fault_localization_engine
+from ai_engine.health_engine.resurrection_assessor import ResurrectionAssessor
+from hardware.serial_telemetry_bridge import get_serial_telemetry_bridge
 from hardware.hil_diagnostic_engine import get_hil_engine
 from .demo_data import get_demo_board
 
@@ -40,6 +43,9 @@ structural_intel = PCBStructuralIntelligence()
 circuit_engine = get_circuit_understanding_engine()
 datasheet_engine = get_datasheet_engine()
 hil_engine = get_hil_engine()
+fault_locator = get_fault_localization_engine()
+resurrection_assessor = ResurrectionAssessor()
+telemetry_bridge = get_serial_telemetry_bridge()
 
 @router.post("/scan", response_model=ElectronicPatient)
 async def scan_board(
@@ -112,6 +118,10 @@ async def scan_board(
             base_plan["compatibleAlternatives"] = repair_strat["compatible_alternatives"]
             base_plan["projectedLifeIndexPostRepair"] = repair_strat["projected_life_index_post_repair"]
             base_plan["verificationChecklist"] = repair_strat["verification_checklist"]
+            base_plan["difficultyRating"] = repair_strat.get("difficulty_rating", "Intermediate (Standard Hot-Air SMD Rework)")
+            base_plan["estimatedReworkTimeMinutes"] = repair_strat.get("estimated_rework_time_minutes", 15)
+            base_plan["equipmentRequired"] = repair_strat.get("equipment_required", [])
+            base_plan["isolationRule"] = repair_strat.get("isolation_rule")
             patient_data["repairPlan"] = base_plan
             
             # 5. Second-Life Circular Intelligence
@@ -133,6 +143,15 @@ async def scan_board(
 
             # 8. Deep Diagnostic Root Cause Analysis
             patient_data["rootCauseAnalysis"] = multi_modal_res.get("rootCauseAnalysis")
+
+            # 9. Cascading Failure Localization & Next Informative Measurement (Phase 7)
+            loc_res = fault_locator.localize_faults(
+                components=detections,
+                hil_telemetry=multi_modal_res.get("hilReport"),
+                board_type=board_type
+            )
+            patient_data["cascadingRisks"] = loc_res.get("cascading_risks", [])
+            patient_data["nextInformativeMeasurement"] = loc_res.get("next_most_informative_measurement")
                 
         await asyncio.sleep(0.3)
     else:
@@ -154,6 +173,10 @@ async def scan_board(
         patient_data["repairPlan"]["compatibleAlternatives"] = repair_strat["compatible_alternatives"]
         patient_data["repairPlan"]["projectedLifeIndexPostRepair"] = repair_strat["projected_life_index_post_repair"]
         patient_data["repairPlan"]["verificationChecklist"] = repair_strat["verification_checklist"]
+        patient_data["repairPlan"]["difficultyRating"] = repair_strat.get("difficulty_rating", "Intermediate (Standard Hot-Air SMD Rework)")
+        patient_data["repairPlan"]["estimatedReworkTimeMinutes"] = repair_strat.get("estimated_rework_time_minutes", 15)
+        patient_data["repairPlan"]["equipmentRequired"] = repair_strat.get("equipment_required", [])
+        patient_data["repairPlan"]["isolationRule"] = repair_strat.get("isolation_rule")
         
         patient_data["structuralIntelligence"] = {
             "total_nodes": len(patient_data["components"]),
@@ -173,6 +196,15 @@ async def scan_board(
             hil_telemetry=patient_data.get("hilTelemetry")
         )
         patient_data["datasheets"] = datasheet_engine.get_datasheets_for_components(patient_data["components"])
+
+        # Phase 7 Fault Localization & Cascading Risks for preset boards
+        loc_res = fault_locator.localize_faults(
+            components=patient_data["components"],
+            hil_telemetry=patient_data.get("hilTelemetry"),
+            board_type=board_type
+        )
+        patient_data["cascadingRisks"] = loc_res.get("cascading_risks", [])
+        patient_data["nextInformativeMeasurement"] = loc_res.get("next_most_informative_measurement")
     
     return patient_data
 
@@ -206,15 +238,61 @@ class PostRepairInput(BaseModel):
 async def verify_post_repair_endpoint(req: PostRepairInput):
     """
     Submits post-repair bench verification measurements to certify recovery.
+    Integrates empirical assessment, tolerance checking, and official Resurrection Certificate generation.
     """
-    result = hil_engine.verify_post_repair(
+    hil_result = hil_engine.verify_post_repair(
         board_type=req.board_type,
         repaired_component=req.repaired_component,
         post_measurements=req.measurements,
         pre_repair_life_index=req.pre_repair_life_index,
         source=req.source
     )
-    return result.dict()
+    
+    cert_result = resurrection_assessor.assess_resurrection(
+        board_type=req.board_type,
+        patient_id=f"PAT-{req.board_type.upper()[:4]}",
+        repaired_component=req.repaired_component,
+        pre_repair_life_index=req.pre_repair_life_index,
+        post_measurements=req.measurements,
+        instrumentation_source=req.source
+    )
+    
+    combined = hil_result.dict()
+    combined["resurrection_certificate"] = cert_result["resurrection_certificate"]
+    combined["resurrection_status"] = cert_result["resurrection_status"]
+    combined["is_certified"] = cert_result["is_certified"]
+    combined["updated_vitals"] = cert_result["updated_vitals"]
+    return combined
+
+@router.get("/hil/ports")
+async def get_hil_ports():
+    """Lists available USB-Serial COM ports and current bridge connection state."""
+    ports = telemetry_bridge.scan_serial_ports()
+    return {
+        "ports": ports,
+        "connected_port": telemetry_bridge.connected_port,
+        "is_connected": (telemetry_bridge.active_serial is not None),
+        "calibration": telemetry_bridge.get_calibration_metadata()
+    }
+
+class SerialConnectRequest(BaseModel):
+    port: str
+    baudrate: int = 115200
+
+@router.post("/hil/connect")
+async def connect_hil_port(req: SerialConnectRequest):
+    """Connects to a physical HIL USB-Serial port or switches to calibrated simulator."""
+    return telemetry_bridge.connect(port_name=req.port, baudrate=req.baudrate)
+
+@router.post("/hil/disconnect")
+async def disconnect_hil_port():
+    """Disconnects from active USB-Serial port."""
+    return telemetry_bridge.disconnect()
+
+@router.get("/hil/live-sample")
+async def sample_live_hardware(board_type: str = "arduino_uno", is_fault: bool = False):
+    """Samples live telemetry from connected USB probe or calibrated boundary-scan simulator."""
+    return telemetry_bridge.read_telemetry(board_type=board_type, is_fault_condition=is_fault)
 
 class ChatRequest(BaseModel):
     failure_title: str

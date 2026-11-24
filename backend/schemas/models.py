@@ -53,6 +53,10 @@ class RepairPlan(BaseModel):
     compatibleAlternatives: Optional[List[CompatibleAlternative]] = None
     projectedLifeIndexPostRepair: Optional[int] = None
     verificationChecklist: Optional[List[str]] = None
+    difficultyRating: Optional[str] = "Intermediate (Standard Hot-Air SMD Rework)"
+    estimatedReworkTimeMinutes: Optional[int] = 15
+    equipmentRequired: Optional[List[str]] = None
+    isolationRule: Optional[str] = None
 
 class EnvironmentalImpactData(BaseModel):
     embodiedCarbonSavedKg: Optional[float] = 2.4
@@ -157,6 +161,43 @@ class DatasheetInfo(BaseModel):
     provenance: Dict[str, Any]
     is_verified_datasheet: bool
 
+class CascadingRisk(BaseModel):
+    failure_event: str
+    risk_level: str
+    propagation_path: List[str]
+    affected_subsystems: List[str]
+    prevention_isolation_rule: str
+
+class NextInformativeMeasurement(BaseModel):
+    target_net: str
+    probe_test_points: List[str]
+    instrument_mode: str
+    expected_nominal: str
+    diagnostic_threshold: str
+    rationale: str
+    priority: str
+
+class ResurrectionCertificate(BaseModel):
+    certificate_id: str
+    patient_id: str
+    board_type: str
+    repaired_component: str
+    pre_repair_life_index: int
+    post_repair_life_index: int
+    life_index_delta: int
+    timestamp: str
+    instrumentation_source: str
+    calibrated_zero_error: bool
+    verified_rails: List[Dict[str, Any]]
+    resurrection_status: str
+    safe_for_second_life: bool
+    failure_reasons: Optional[List[str]] = None
+    recommended_second_life_role: str
+    diverted_e_waste_grams: float
+    embodied_carbon_saved_kg: float
+    salvage_value_preserved_usd: float
+    resurrection_officer: str
+
 class ElectronicPatient(BaseModel):
     patientId: str
     boardName: str
@@ -175,3 +216,6 @@ class ElectronicPatient(BaseModel):
     circuitUnderstanding: Optional[CircuitUnderstandingData] = None
     rootCauseAnalysis: Optional[RootCauseAnalysisData] = None
     datasheets: Optional[Dict[str, DatasheetInfo]] = None
+    cascadingRisks: Optional[List[CascadingRisk]] = None
+    nextInformativeMeasurement: Optional[NextInformativeMeasurement] = None
+    resurrectionCertificate: Optional[ResurrectionCertificate] = None
