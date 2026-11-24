@@ -1,29 +1,85 @@
 import type { PatientData } from '../demo/realisticPatientData';
-
-const API_BASE_URL = 'http://127.0.0.1:8000';
+import { 
+  scanBoard, 
+  getSession, 
+  listRecentSessions, 
+  getModelStatus, 
+  verifyPostRepair,
+  evaluateHILMeasurements,
+  sampleLiveHardware,
+  getHILPorts,
+  connectHILPort,
+  disconnectHILPort,
+  diagnosticChat,
+  getComponentDatasheet,
+  API_BASE_URL
+} from './api';
 
 export const rebootAPI = {
-    async uploadPCBImage(file: File, condition: string = 'healthy'): Promise<PatientData> {
-        const formData = new FormData();
-        formData.append('file', file);
-        formData.append('board_type', 'arduino_uno');
-        formData.append('condition', condition);
-        
-        const res = await fetch(`${API_BASE_URL}/api/analysis/scan`, {
-            method: 'POST',
-            body: formData,
-        });
-        if (!res.ok) {
-            throw new Error('Failed to scan board');
-        }
-        return await res.json();
-    },
+  async uploadPCBImage(file: File, condition: string = 'healthy', boardType: string = 'arduino_uno'): Promise<PatientData> {
+    return (await scanBoard(file, boardType, condition)) as PatientData;
+  },
 
-    async getAnalysisResult(_patientId: string): Promise<PatientData> {
-        throw new Error('Not implemented');
-    },
-    
-    generateReport() {
-        window.print();
-    }
+  async scanPresetBoard(condition: string = 'healthy', boardType: string = 'arduino_uno'): Promise<PatientData> {
+    return (await scanBoard(undefined, boardType, condition)) as PatientData;
+  },
+
+  async getAnalysisResult(patientId: string): Promise<PatientData> {
+    return (await getSession(patientId)) as PatientData;
+  },
+
+  async listSessions(): Promise<{ sessions: any[]; total: number }> {
+    return await listRecentSessions();
+  },
+
+  async checkModelStatus() {
+    return await getModelStatus();
+  },
+
+  async verifyPostRepair(
+    boardType: string,
+    repairedComponent: string,
+    preRepairLifeIndex: number,
+    measurements: any[],
+    source: string = 'manual_dmm',
+    patientId?: string
+  ) {
+    return await verifyPostRepair(boardType, repairedComponent, preRepairLifeIndex, measurements, source, patientId);
+  },
+
+  async evaluateHIL(boardType: string, measurements: any[], source: string = 'manual_dmm') {
+    return await evaluateHILMeasurements(boardType, measurements, source);
+  },
+
+  async sampleTelemetry(boardType: string = 'arduino_uno', isFault: boolean = false) {
+    return await sampleLiveHardware(boardType, isFault);
+  },
+
+  async listHILPorts() {
+    return await getHILPorts();
+  },
+
+  async connectHIL(port: string, baudrate: number = 115200) {
+    return await connectHILPort(port, baudrate);
+  },
+
+  async disconnectHIL() {
+    return await disconnectHILPort();
+  },
+
+  async chatWithDiagnosticAI(failureTitle: string, boardName: string): Promise<string> {
+    return await diagnosticChat(failureTitle, boardName);
+  },
+
+  async getDatasheet(partNumber: string) {
+    return await getComponentDatasheet(partNumber);
+  },
+  
+  generateReport() {
+    window.print();
+  },
+
+  getBaseUrl() {
+    return API_BASE_URL;
+  }
 };

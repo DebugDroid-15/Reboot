@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile, File, Form
+from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from schemas.models import ElectronicPatient, HILTelemetryData, StructuralIntelligenceData
 from pydantic import BaseModel
 from datetime import datetime
@@ -32,6 +32,9 @@ from hardware.hil_diagnostic_engine import get_hil_engine
 from .demo_data import get_demo_board
 
 router = APIRouter(prefix="/api/analysis", tags=["analysis"])
+
+# In-memory diagnostic session cache for patient lifecycle tracking
+_ACTIVE_SESSIONS: Dict[str, Dict[str, Any]] = {}
 
 detector = PCBDetector()
 print(f"[analysis] detector vision_mode={detector.vision_mode}, model_available={detector.model_available}")
@@ -206,7 +209,47 @@ async def scan_board(
         patient_data["cascadingRisks"] = loc_res.get("cascading_risks", [])
         patient_data["nextInformativeMeasurement"] = loc_res.get("next_most_informative_measurement")
     
+    # Cache session in-memory
+    _ACTIVE_SESSIONS[patient_data["patientId"]] = patient_data
     return patient_data
+
+@router.get("/sessions")
+async def list_recent_sessions():
+    """Returns summary list of all stored diagnostic patient sessions."""
+    sessions_summary = []
+    for pid, p in _ACTIVE_SESSIONS.items():
+        sessions_summary.append({
+            "patientId": pid,
+            "boardName": p.get("boardName", "Unknown Board"),
+            "status": p.get("status", "Unknown"),
+            "lifeIndex": p.get("lifeIndex", 0),
+            "affectedComponent": p.get("diagnosis", {}).get("affectedComponent", "N/A") if isinstance(p.get("diagnosis"), dict) else getattr(p.get("diagnosis"), "affectedComponent", "N/A"),
+            "totalComponents": p.get("totalComponents", 0),
+            "timestamp": datetime.now().isoformat()
+        })
+    return {"sessions": sessions_summary, "total": len(sessions_summary)}
+
+@router.get("/session/{patient_id}")
+async def get_patient_session(patient_id: str):
+    """Retrieves complete diagnostic session record by patient ID."""
+    if patient_id not in _ACTIVE_SESSIONS:
+        raise HTTPException(status_code=404, detail=f"Patient session '{patient_id}' not found.")
+    return _ACTIVE_SESSIONS[patient_id]
+
+@router.get("/model-status")
+async def get_model_status():
+    """Returns status of AI vision models, OCR engines, and confidence parameters."""
+    marking_analyzer = getattr(detector.identifier, "marking_analyzer", None)
+    rapid_ocr_active = getattr(marking_analyzer, "rapid_ocr_available", False) if marking_analyzer else False
+    return {
+        "vision_mode": detector.vision_mode,
+        "model_available": detector.model_available,
+        "yolo_model_path": getattr(detector, "model_path", "weights/best.pt"),
+        "confidence_threshold": detector.conf_threshold,
+        "rapid_ocr_available": rapid_ocr_active,
+        "ocr_engine": "RapidOCR (PP-OCRv6 ONNX)" if rapid_ocr_active else "OpenCV Morphological Fallback",
+        "status": "ready"
+    }
 
 @router.get("/datasheet/{part_number}")
 async def get_component_datasheet(part_number: str):
@@ -228,6 +271,7 @@ async def evaluate_hil_measurements(req: ManualMeasurementInput):
     return report.dict()
 
 class PostRepairInput(BaseModel):
+    patient_id: Optional[str] = None
     board_type: str = "arduino_uno"
     repaired_component: str
     pre_repair_life_index: int
@@ -248,9 +292,10 @@ async def verify_post_repair_endpoint(req: PostRepairInput):
         source=req.source
     )
     
+    cert_patient_id = req.patient_id or f"PAT-{req.board_type.upper()[:4]}"
     cert_result = resurrection_assessor.assess_resurrection(
         board_type=req.board_type,
-        patient_id=f"PAT-{req.board_type.upper()[:4]}",
+        patient_id=cert_patient_id,
         repaired_component=req.repaired_component,
         pre_repair_life_index=req.pre_repair_life_index,
         post_measurements=req.measurements,
@@ -262,6 +307,21 @@ async def verify_post_repair_endpoint(req: PostRepairInput):
     combined["resurrection_status"] = cert_result["resurrection_status"]
     combined["is_certified"] = cert_result["is_certified"]
     combined["updated_vitals"] = cert_result["updated_vitals"]
+
+    # If linked to an active session, update patient record directly
+    if req.patient_id and req.patient_id in _ACTIVE_SESSIONS:
+        patient = _ACTIVE_SESSIONS[req.patient_id]
+        patient["resurrectionCertificate"] = cert_result.get("resurrection_certificate")
+        if cert_result.get("is_certified"):
+            patient["status"] = "Resurrected"
+            cert = cert_result.get("resurrection_certificate", {})
+            patient["lifeIndex"] = cert.get("post_repair_life_index", patient.get("lifeIndex", 0))
+            if cert_result.get("updated_vitals"):
+                patient["vitals"] = cert_result.get("updated_vitals")
+        else:
+            patient["status"] = "Repair Verification Failed"
+        _ACTIVE_SESSIONS[req.patient_id] = patient
+
     return combined
 
 @router.get("/hil/ports")

@@ -1,9 +1,25 @@
-import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { Wrench, ShieldCheck, AlertCircle, Thermometer, CheckSquare, Layers, Sparkles } from 'lucide-react';
+import { 
+    Wrench, ShieldCheck, AlertCircle, Thermometer, CheckSquare, 
+    Layers, Sparkles, CheckCircle2, Award, Zap, Activity, X
+} from 'lucide-react';
 
 export default function SurgeryPlan() {
-    const { phase, data } = useDemo();
+    const { phase, data, submitPostRepairVerification } = useDemo();
+    const [isVerifying, setIsVerifying] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [verificationSource, setVerificationSource] = useState<'manual_dmm' | 'physical_serial_bridge' | 'calibrated_simulator'>('manual_dmm');
+    const [verificationSuccess, setVerificationSuccess] = useState<boolean | null>(null);
+
+    // Default bench verification measurements
+    const [rails, setRails] = useState([
+        { net_name: "5V_MAIN", measured_value: 5.01, nominal_value: 5.0, tolerance_pct: 5.0, unit: "V", critical: true },
+        { net_name: "3V3_AUX", measured_value: 3.32, nominal_value: 3.3, tolerance_pct: 5.0, unit: "V", critical: true },
+        { net_name: "VIN_RAW", measured_value: 9.05, nominal_value: 9.0, tolerance_pct: 25.0, unit: "V", critical: false }
+    ]);
+
     const isVisible = ['SURGERY', 'SECOND_LIFE', 'COMPLETE'].includes(phase);
     const isActive = phase === 'SURGERY';
 
@@ -24,6 +40,29 @@ export default function SurgeryPlan() {
         "Desoldering copper braid (2.0mm)",
         "Digital Multimeter with needle probes"
     ];
+
+    const handleRunVerification = async () => {
+        setSubmitting(true);
+        try {
+            const formatted = rails.map(r => ({
+                net_name: r.net_name,
+                measured_value: Number(r.measured_value),
+                unit: r.unit,
+                source: verificationSource
+            }));
+            const res = await submitPostRepairVerification(formatted, verificationSource);
+            if (res && res.is_certified) {
+                setVerificationSuccess(true);
+            } else {
+                setVerificationSuccess(false);
+            }
+        } catch (e) {
+            console.error("Verification error:", e);
+            setVerificationSuccess(false);
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
     return (
         <motion.div 
@@ -50,6 +89,13 @@ export default function SurgeryPlan() {
                         <Sparkles className="w-4 h-4 text-emerald-400" />
                         <span>Projected: {projectedLife}% ELI</span>
                     </div>
+                    <button
+                        onClick={() => setIsVerifying(true)}
+                        className="flex items-center gap-1.5 text-xs font-mono text-black bg-primary px-3.5 py-1.5 rounded font-bold hover:bg-white transition-all shadow-[0_0_15px_rgba(0,229,255,0.4)] ml-2"
+                    >
+                        <Zap className="w-3.5 h-3.5" />
+                        Verify Rework on Bench
+                    </button>
                 </div>
             </div>
 
@@ -178,19 +224,21 @@ export default function SurgeryPlan() {
 
                         {/* Official Resurrection Certificate if available */}
                         {data.resurrectionCertificate && (
-                            <div className="mt-5 pt-4 border-t border-gray-800/80 bg-emerald-950/20 p-3 rounded border border-emerald-500/30">
+                            <div className="mt-5 pt-4 border-t border-gray-800/80 bg-emerald-950/30 p-3.5 rounded border border-emerald-500/40">
                                 <div className="flex justify-between items-center mb-1.5">
-                                    <span className="text-[11px] font-mono font-bold text-emerald-400">
+                                    <span className="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1.5">
+                                        <Award className="w-4 h-4 text-emerald-400" />
                                         {data.resurrectionCertificate.resurrection_status}
                                     </span>
                                     <span className="text-[9px] font-mono text-gray-400">
                                         {data.resurrectionCertificate.certificate_id}
                                     </span>
                                 </div>
-                                <div className="text-[10px] font-mono text-gray-300 space-y-1">
+                                <div className="text-[11px] font-mono text-gray-300 space-y-1">
                                     <div>Recovery: <span className="text-emerald-300 font-bold">+{data.resurrectionCertificate.life_index_delta}% ELI</span></div>
                                     <div>Carbon Saved: <span className="text-emerald-300">{data.resurrectionCertificate.embodied_carbon_saved_kg} kg CO2e</span></div>
                                     <div>e-Waste Diverted: <span className="text-emerald-300">{data.resurrectionCertificate.diverted_e_waste_grams}g</span></div>
+                                    <div>Second Life Role: <span className="text-cyan-300 font-semibold">{data.resurrectionCertificate.recommended_second_life_role}</span></div>
                                 </div>
                             </div>
                         )}
@@ -204,6 +252,107 @@ export default function SurgeryPlan() {
                     </div>
                 </div>
             </div>
+
+            {/* Post-Repair Bench Verification Modal */}
+            <AnimatePresence>
+                {isVerifying && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            className="bg-[#0b0e14] border border-primary/50 max-w-xl w-full p-6 rounded-xl shadow-[0_0_50px_rgba(0,229,255,0.2)]"
+                        >
+                            <div className="flex justify-between items-center mb-4 border-b border-gray-800 pb-3">
+                                <div className="flex items-center gap-2">
+                                    <Activity className="w-5 h-5 text-primary" />
+                                    <h3 className="font-mono text-base text-white font-bold uppercase tracking-wider">
+                                        HIL Post-Repair Bench Certification
+                                    </h3>
+                                </div>
+                                <button 
+                                    onClick={() => { setIsVerifying(false); setVerificationSuccess(null); }}
+                                    className="text-gray-400 hover:text-white"
+                                >
+                                    <X className="w-5 h-5" />
+                                </button>
+                            </div>
+
+                            <p className="text-xs font-mono text-gray-400 mb-4">
+                                Acquire or enter bench multimeter readings following rework of <strong className="text-white">{data.diagnosis?.affectedComponent || 'identified part'}</strong>.
+                            </p>
+
+                            <div className="mb-4">
+                                <label className="block text-xs font-mono text-gray-400 mb-2 uppercase">Telemetry Acquisition Mode</label>
+                                <div className="grid grid-cols-3 gap-2">
+                                    {[
+                                        { id: 'manual_dmm', label: 'Manual DMM' },
+                                        { id: 'physical_serial_bridge', label: 'USB-Serial Probe' },
+                                        { id: 'calibrated_simulator', label: 'Calibrated HIL' },
+                                    ].map(src => (
+                                        <button
+                                            key={src.id}
+                                            type="button"
+                                            onClick={() => setVerificationSource(src.id as any)}
+                                            className={`p-2 text-xs font-mono rounded border transition ${verificationSource === src.id ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 bg-black/40 text-gray-400'}`}
+                                        >
+                                            {src.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <div className="space-y-3 mb-6">
+                                <label className="block text-xs font-mono text-gray-400 uppercase">Measured Post-Rework Voltage Rails</label>
+                                {rails.map((rail, idx) => (
+                                    <div key={idx} className="flex items-center gap-3 bg-black/50 p-2.5 rounded border border-gray-800">
+                                        <span className="font-mono text-xs text-white font-bold w-24">{rail.net_name}</span>
+                                        <input
+                                            type="number"
+                                            step="0.01"
+                                            value={rail.measured_value}
+                                            onChange={e => {
+                                                const val = parseFloat(e.target.value);
+                                                setRails(prev => prev.map((r, i) => i === idx ? { ...r, measured_value: val } : r));
+                                            }}
+                                            className="bg-black border border-gray-700 px-3 py-1 text-sm font-mono text-primary rounded w-24 text-right"
+                                        />
+                                        <span className="font-mono text-xs text-gray-400">{rail.unit}</span>
+                                        <span className="font-mono text-[10px] text-gray-500 ml-auto">
+                                            Nominal: {rail.nominal_value}V (±{rail.tolerance_pct}%)
+                                        </span>
+                                    </div>
+                                ))}
+                            </div>
+
+                            {verificationSuccess !== null && (
+                                <div className={`mb-4 p-3 rounded font-mono text-xs flex items-center gap-2 border ${verificationSuccess ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-300' : 'bg-rose-950/40 border-rose-500/50 text-rose-300'}`}>
+                                    {verificationSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> : <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
+                                    <span>
+                                        {verificationSuccess ? 'Recovery Verified! Electronic Life Index restored and official certificate issued.' : 'Verification failed: One or more rails exceeded strict tolerances.'}
+                                    </span>
+                                </div>
+                            )}
+
+                            <div className="flex justify-end gap-3 pt-3 border-t border-gray-800">
+                                <button
+                                    onClick={() => { setIsVerifying(false); setVerificationSuccess(null); }}
+                                    className="px-4 py-2 font-mono text-xs text-gray-400 hover:text-white"
+                                >
+                                    Close
+                                </button>
+                                <button
+                                    disabled={submitting}
+                                    onClick={handleRunVerification}
+                                    className="px-5 py-2 font-mono text-xs font-bold text-black bg-primary rounded hover:bg-white transition flex items-center gap-2"
+                                >
+                                    {submitting ? 'Certifying...' : 'Certify Post-Repair Telemetry'}
+                                </button>
+                            </div>
+                        </motion.div>
+                    </div>
+                )}
+            </AnimatePresence>
         </motion.div>
     );
 }

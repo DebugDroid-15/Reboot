@@ -44,9 +44,20 @@ export class DemoEngine {
         this.isRunning = false;
         if (this.animationFrameId) {
             cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
         }
         this.currentPhase = 'IDLE';
         this.onPhaseChange('IDLE');
+    }
+
+    jumpTo(phase: DemoPhase) {
+        this.isRunning = false;
+        if (this.animationFrameId) {
+            cancelAnimationFrame(this.animationFrameId);
+            this.animationFrameId = null;
+        }
+        this.currentPhase = phase;
+        this.onPhaseChange(phase);
     }
 
     private tick = () => {

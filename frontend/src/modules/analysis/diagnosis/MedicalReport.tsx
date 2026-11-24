@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { AlertTriangle, ShieldCheck, HelpCircle, FileText, CheckCircle2, Activity } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, HelpCircle, FileText, CheckCircle2, Activity, Bot } from 'lucide-react';
+import DiagnosticChat from '../../../components/DiagnosticChat';
 
 export default function MedicalReport() {
     const { phase, data } = useDemo();
+    const [showChat, setShowChat] = useState(false);
     const isVisible = ['DIAGNOSIS', 'SURGERY', 'SECOND_LIFE', 'COMPLETE'].includes(phase);
     const isActive = phase === 'DIAGNOSIS';
 
@@ -188,6 +191,31 @@ export default function MedicalReport() {
                     </div>
                 </div>
             )}
+
+            {/* Embedded Interactive AI Diagnostic Consultation */}
+            <div className="mt-6 pt-4 border-t border-gray-800">
+                <button
+                    type="button"
+                    onClick={() => setShowChat(!showChat)}
+                    className="w-full py-2.5 px-4 bg-primary/10 border border-primary/30 rounded text-primary font-mono text-xs uppercase tracking-wider flex items-center justify-between hover:bg-primary/20 transition cursor-pointer"
+                >
+                    <span className="flex items-center gap-2">
+                        <Bot className="w-4 h-4 text-primary" />
+                        {showChat ? 'Close AI Diagnostic Assistant' : 'Launch Autonomous Diagnostic Consultation'}
+                    </span>
+                    <span className="text-[10px] text-gray-400 font-mono">
+                        {showChat ? '▲ Collapse' : '▼ Expand'}
+                    </span>
+                </button>
+                {showChat && (
+                    <div className="mt-4">
+                        <DiagnosticChat 
+                            failureTitle={data.diagnosis.observation || "Circuit Failure"} 
+                            boardName={data.boardName || "Circuit Board"} 
+                        />
+                    </div>
+                )}
+            </div>
         </motion.div>
     );
 }
