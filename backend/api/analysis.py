@@ -23,6 +23,8 @@ from ai_engine.diagnosis.multi_modal_engine import MultiModalFaultEngine
 from ai_engine.recommendation.second_life_engine import SecondLifeRecommender
 from ai_engine.recommendation.repair_engine import IntelligentRepairAssistant
 from ai_engine.digital_twin.pcb_structural_intelligence import PCBStructuralIntelligence
+from ai_engine.circuit.circuit_understanding_engine import get_circuit_understanding_engine
+from ai_engine.datasheet.datasheet_engine import get_datasheet_engine
 from hardware.hil_diagnostic_engine import get_hil_engine
 from .demo_data import get_demo_board
 
@@ -35,6 +37,8 @@ multi_modal_engine = MultiModalFaultEngine()
 second_life_engine = SecondLifeRecommender()
 repair_assistant = IntelligentRepairAssistant()
 structural_intel = PCBStructuralIntelligence()
+circuit_engine = get_circuit_understanding_engine()
+datasheet_engine = get_datasheet_engine()
 hil_engine = get_hil_engine()
 
 @router.post("/scan", response_model=ElectronicPatient)
@@ -113,6 +117,22 @@ async def scan_board(
             # 5. Second-Life Circular Intelligence
             patient_data["secondLife"] = second_life_engine.recommend(health_results["lifeIndex"], detections)
             patient_data["status"] = "Analyzed" if health_results["lifeIndex"] > 50 else "Critical"
+
+            # 6. Full-Board Silkscreen Neural OCR & Circuit Understanding
+            ocr_elements = detector.identifier.marking_analyzer.extract_full_board_text(annotated_img)
+            circuit_res = circuit_engine.analyze_circuit(
+                components=detections,
+                ocr_texts=ocr_elements,
+                hil_telemetry=multi_modal_res.get("hilReport"),
+                img_shape=annotated_img.shape
+            )
+            patient_data["circuitUnderstanding"] = circuit_res
+
+            # 7. Intelligent Datasheet Retrieval
+            patient_data["datasheets"] = datasheet_engine.get_datasheets_for_components(detections)
+
+            # 8. Deep Diagnostic Root Cause Analysis
+            patient_data["rootCauseAnalysis"] = multi_modal_res.get("rootCauseAnalysis")
                 
         await asyncio.sleep(0.3)
     else:
@@ -122,6 +142,7 @@ async def scan_board(
             board_type=board_type
         )
         patient_data["hilTelemetry"] = hil_sim.get("hilReport")
+        patient_data["rootCauseAnalysis"] = hil_sim.get("rootCauseAnalysis")
         
         affected = patient_data["diagnosis"]["affectedComponent"]
         sev = patient_data["diagnosis"]["severity"]
@@ -144,8 +165,21 @@ async def scan_board(
             ],
             "graph_density": 0.83
         }
+
+        # Circuit understanding & Datasheets for preset boards
+        patient_data["circuitUnderstanding"] = circuit_engine.analyze_circuit(
+            components=patient_data["components"],
+            ocr_texts=[],
+            hil_telemetry=patient_data.get("hilTelemetry")
+        )
+        patient_data["datasheets"] = datasheet_engine.get_datasheets_for_components(patient_data["components"])
     
     return patient_data
+
+@router.get("/datasheet/{part_number}")
+async def get_component_datasheet(part_number: str):
+    """Retrieves technical semiconductor datasheet for an identified part number."""
+    return datasheet_engine.get_datasheet_for_component(part_number)
 
 class ManualMeasurementInput(BaseModel):
     board_type: str = "arduino_uno"

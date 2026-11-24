@@ -86,7 +86,19 @@ class MultiModalFaultEngine:
                     "safeTemperatureRange": "330°C - 350°C",
                     "verificationProcedure": "All electrical rails verified nominal."
                 },
-                "hilReport": hil_report.dict()
+                "hilReport": hil_report.dict(),
+                "rootCauseAnalysis": {
+                    "primary_hypothesis": "Nominal Board State - No Fault Detected",
+                    "confidence_score": 0.98,
+                    "evidence": [
+                        "All active IC packages exhibit nominal contour boundaries and pin symmetry.",
+                        "All measured electrical rails strictly within JEDEC limits.",
+                        "Zero localized thermal discoloration or solder bridge anomalies."
+                    ],
+                    "alternative_explanations": ["Latent silicon wear-out requiring burn-in stress test."],
+                    "verification_procedure": "Final functional firmware execution.",
+                    "repair_recommendation": "No physical rework required. Clean PCB surface with IPA."
+                }
             }
 
         # Fault Isolation
@@ -148,6 +160,23 @@ class MultiModalFaultEngine:
             f"STEP 4 [Replacement & Verification]: Solder replacement {target_name}. Re-connect current-limited supply (<200mA) and verify {hil_report.rails[0].net_name} returns to nominal tolerance."
         ]
 
+        root_cause = {
+            "primary_hypothesis": f"Silicon Junction Degradation / Thermal Fault at {target_name} ({fault_desc})",
+            "confidence_score": round(prob / 100.0, 2),
+            "evidence": [
+                f"Optical bounding status: {target_status} ({target_conf}% visual confidence).",
+                f"Electrical telemetry state: {hil_report.root_cause_net or 'Rail deviation'} ({hil_report.overall_electrical_health}).",
+                f"Datasheet limit correlation: [{fault_code}] {fault_desc}."
+            ],
+            "alternative_explanations": [
+                f"Downstream short-circuit on peripheral bus pulling {target_name} rail down into thermal shutdown.",
+                f"Cold solder joint or micro-fracture on {package} pins without internal silicon destruction.",
+                f"Defective input decoupling capacitor shorted to ground plane."
+            ],
+            "verification_procedure": test_proc,
+            "repair_recommendation": f"Perform hot-air replacement of {target_name} ({package}) using {temp_min}-{temp_max}°C profile."
+        }
+
         return {
             "diagnosis": {
                 "observation": obs,
@@ -164,5 +193,6 @@ class MultiModalFaultEngine:
                 "safeTemperatureRange": f"{temp_min}°C - {temp_max}°C",
                 "verificationProcedure": test_proc
             },
-            "hilReport": hil_report.dict()
+            "hilReport": hil_report.dict(),
+            "rootCauseAnalysis": root_cause
         }

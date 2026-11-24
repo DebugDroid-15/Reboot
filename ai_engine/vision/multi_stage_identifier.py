@@ -62,6 +62,18 @@ class MultiStageComponentIdentifier:
                 identified_mpn = direct_match["part_number"]
                 evidence_source = f"Optical Marking OCR Match: '{extracted_text}'"
                 confidence_level = "Identified"
+            else:
+                # Check MPN fragments
+                text_up = extracted_text.upper()
+                for comp in self.dataset.records.values():
+                    pn = comp["part_number"]
+                    norm_pn = pn.upper().replace("-", "")
+                    if len(norm_pn) >= 4 and (norm_pn in text_up or any(part in text_up for part in [pn.split("-")[0], "328P", "1117", "16U2", "CH340", "CP2102", "ESP32", "RP2040"] if len(part) >= 4)):
+                        if comp.get("category", "").upper() in class_name.upper() or class_name.upper() in comp.get("category", "").upper() or "IC" in class_name.upper():
+                            identified_mpn = pn
+                            evidence_source = f"OCR Substring Match: '{pn}' via '{extracted_text}'"
+                            confidence_level = "Identified"
+                            break
 
         # Check profile grounding fallback
         if not identified_mpn and profile_candidate:

@@ -114,6 +114,75 @@ export interface StructuralIntelligenceData {
   graph_density: number;
 }
 
+export interface FunctionalCircuitData {
+  circuit_name: string;
+  primary_voltage_rails: string[];
+  status: string;
+  component_count: number;
+  key_components: string[];
+  circuit_role: string;
+  electrical_verification_rail?: string;
+}
+
+export interface TopologyHypothesisData {
+  hypothesis_id: string;
+  circuit: string;
+  description: string;
+  confidence_score: number;
+  evidence: string[];
+  verification_procedure: string;
+  electrical_status: string;
+}
+
+export interface CircuitUnderstandingData {
+  functional_circuits: FunctionalCircuitData[];
+  topology_hypotheses: TopologyHypothesisData[];
+  associated_components_count: number;
+  ref_des_match_count: number;
+  engineering_disclaimer: string;
+}
+
+export interface RootCauseAnalysisData {
+  primary_hypothesis: string;
+  confidence_score: number;
+  evidence: string[];
+  alternative_explanations: string[];
+  verification_procedure: string;
+  repair_recommendation: string;
+}
+
+export interface DatasheetInfo {
+  part_number: string;
+  manufacturer: string;
+  category: string;
+  functional_description: string;
+  package: {
+    standard_name?: string;
+    mounting_type?: string;
+    pin_count?: number;
+  };
+  pin_configuration: string[];
+  electrical_characteristics: Record<string, any>;
+  absolute_maximum_ratings: Record<string, any>;
+  failure_modes: Array<{
+    code: string;
+    description: string;
+    electrical_verification: string;
+    severity: string;
+  }>;
+  rework_parameters: {
+    safe_temperature_range_c?: number[];
+    recommended_nozzle_mm?: number;
+    flux_type?: string;
+  };
+  salvage_value_usd?: number;
+  provenance: {
+    source: string;
+    license?: string;
+  };
+  is_verified_datasheet: boolean;
+}
+
 export interface ElectronicPatient {
   patientId: string;
   boardName: string;
@@ -129,6 +198,9 @@ export interface ElectronicPatient {
   processed_image_base64?: string;
   hilTelemetry?: HILTelemetryData;
   structuralIntelligence?: StructuralIntelligenceData;
+  circuitUnderstanding?: CircuitUnderstandingData;
+  rootCauseAnalysis?: RootCauseAnalysisData;
+  datasheets?: Record<string, DatasheetInfo>;
 }
 
 export interface SecondLifeRecommendation {

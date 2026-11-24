@@ -10,7 +10,7 @@ Provides:
 import os
 import json
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Dict, Any, List, Tuple, Optional
 
 class ComponentDatasetManager:
     def __init__(self, dataset_path: str = "data/reboot_component_dataset.json"):
@@ -75,3 +75,79 @@ class ComponentDatasetManager:
         for comp in self.data["components"]:
             class_map[comp["part_number"]] = comp["category"]
         return class_map
+
+    def search(
+        self,
+        query: str = "",
+        category: Optional[str] = None,
+        subsystem: Optional[str] = None,
+        mounting_type: Optional[str] = None
+    ) -> List[Dict[str, Any]]:
+        """Searches dataset with multi-field queries and filtering."""
+        results = []
+        q_clean = query.strip().upper() if query else ""
+
+        for comp in self.data.get("components", []):
+            # Text matching across part number, manufacturer, functional role, markings
+            if q_clean:
+                matches_text = (
+                    q_clean in comp["part_number"].upper() or
+                    q_clean in comp.get("manufacturer_ref", "").upper() or
+                    q_clean in comp.get("functional_role", "").upper() or
+                    q_clean in comp.get("package", {}).get("standard_name", "").upper() or
+                    any(q_clean in m.upper() for m in comp.get("visual_features", {}).get("typical_markings", []))
+                )
+                if not matches_text:
+                    continue
+
+            # Category filter
+            if category and comp.get("category", "").upper() != category.upper():
+                continue
+
+            # Subsystem filter
+            if subsystem and subsystem.upper() not in comp.get("subsystem", "").upper():
+                continue
+
+            # Mounting type filter
+            if mounting_type and comp.get("package", {}).get("mounting_type", "").upper() != mounting_type.upper():
+                continue
+
+            results.append(comp)
+
+        return results
+
+    def get_by_id(self, component_id: str) -> Optional[Dict[str, Any]]:
+        for comp in self.data.get("components", []):
+            if comp["component_id"] == component_id:
+                return comp
+        return None
+
+    def get_statistics(self) -> Dict[str, Any]:
+        comps = self.data.get("components", [])
+        categories = {}
+        subsystems = {}
+        manufacturers = {}
+        packages = {}
+
+        for c in comps:
+            cat = c.get("category", "Other")
+            categories[cat] = categories.get(cat, 0) + 1
+
+            sub = c.get("subsystem", "Other")
+            subsystems[sub] = subsystems.get(sub, 0) + 1
+
+            mfg = c.get("manufacturer_ref", "Generic")
+            manufacturers[mfg] = manufacturers.get(mfg, 0) + 1
+
+            pkg = c.get("package", {}).get("standard_name", "Unknown")
+            packages[pkg] = packages.get(pkg, 0) + 1
+
+        return {
+            "total_records": len(comps),
+            "version": self.data.get("version", "1.3.0"),
+            "categories": categories,
+            "subsystems": subsystems,
+            "manufacturers": manufacturers,
+            "packages_count": len(packages),
+            "license": self.data.get("license", "CC-BY-4.0 / Public Engineering Reference")
+        }

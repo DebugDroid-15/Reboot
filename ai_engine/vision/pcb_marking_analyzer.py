@@ -1,10 +1,11 @@
 """
 RE:BOOT Optical Character & Markings Analyzer
 Performs:
-1. High-contrast adaptive binarization of IC topside packages and PCB silkscreen.
-2. Template & heuristic reference designator parsing (e.g. R1, C12, U1, D3, Y1).
-3. Laser-etch marking extraction with confidence grading.
-4. Seamless integration with pytesseract if binary is available, with OpenCV morphological fallback.
+1. Neural Scene Text Recognition via RapidOCR (PP-OCRv6 ONNX engine).
+2. Full-board silkscreen and reference designator extraction (R1, C12, U1, D3, Y1, 5V, GND, RST).
+3. Component-level ROI laser-etch marking and MPN extraction.
+4. Lead geometry and pin count estimation using morphological projection profiling.
+5. High-contrast adaptive binarization and CLAHE preprocessing.
 """
 
 import cv2
@@ -14,50 +15,93 @@ from typing import Dict, Any, List, Optional, Tuple
 
 class PCBMarkingAnalyzer:
     def __init__(self):
-        self.tesseract_available = False
+        self.rapid_ocr_available = False
+        self.ocr_engine = None
         try:
-            import pytesseract
-            self.pytesseract = pytesseract
-            # Check binary availability
-            self.pytesseract.get_tesseract_version()
-            self.tesseract_available = True
-        except Exception:
-            self.tesseract_available = False
+            from rapidocr import RapidOCR
+            self.ocr_engine = RapidOCR()
+            self.rapid_ocr_available = True
+            print("[PCBMarkingAnalyzer] Initialized RapidOCR neural scene text engine.")
+        except Exception as e:
+            print(f"[PCBMarkingAnalyzer] RapidOCR unavailable ({e}), using OpenCV morphological fallback.")
+            self.rapid_ocr_available = False
 
         # Common Reference Designator regex pattern
         self.designator_pattern = re.compile(r"\b([RCLUQDYJF]|SW|IC|LED|JP)\s*([0-9]{1,3})\b", re.IGNORECASE)
+        # Part number fragments regex (e.g. 328P, 1117, 16U2, ESP, CH340)
+        self.mpn_fragment_pattern = re.compile(r"\b(328P|1117|16U2|CH340|CP2102|ESP32|ESP8266|RP2040|STM32|25Q\d+|555|298|2003)\b", re.IGNORECASE)
+
+    def extract_full_board_text(self, image: np.ndarray) -> List[Dict[str, Any]]:
+        """
+        Runs neural text detection across the entire segmented PCB to find all silkscreen
+        reference designators, pin labels (TX, RX, 3V3, GND), and manufacturer markings.
+        """
+        if not self.rapid_ocr_available or image is None or image.size == 0:
+            return []
+
+        try:
+            out = self.ocr_engine(image)
+            if not out or not hasattr(out, "boxes") or out.boxes is None:
+                return []
+
+            results = []
+            boxes = out.boxes
+            txts = getattr(out, "txts", []) or []
+            scores = getattr(out, "scores", []) or []
+
+            for i in range(len(txts)):
+                text = str(txts[i]).strip()
+                score = float(scores[i]) if i < len(scores) else 0.8
+                box = boxes[i].tolist() if hasattr(boxes[i], "tolist") else boxes[i]
+
+                if text and score >= 0.40:
+                    results.append({
+                        "text": text,
+                        "box": box,
+                        "confidence": round(score, 3)
+                    })
+            return results
+        except Exception as e:
+            print(f"[PCBMarkingAnalyzer] Full-board OCR error: {e}")
+            return []
 
     def extract_markings_from_roi(self, roi: np.ndarray, comp_type: str = "") -> Dict[str, Any]:
         """
         Extracts visible text, reference designators, or pin counts from component ROI.
         """
         if roi is None or roi.size == 0:
-            return {"raw_text": "", "reference_designator": None, "pin_count_estimate": None, "ocr_confidence": 0}
+            return {
+                "raw_text": "",
+                "reference_designator": None,
+                "pin_count_estimate": None,
+                "ocr_confidence": 0,
+                "ocr_engine": "None"
+            }
 
         gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY) if len(roi.shape) == 3 else roi
         h, w = gray.shape[:2]
 
-        # Preprocessing: Contrast stretch & Otsu binarization
-        clahe = cv2.createCLAHE(clipLimit=3.0, tileGridSize=(4, 4))
-        enhanced = clahe.apply(gray)
-        _, thresh = cv2.threshold(enhanced, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-
         raw_text = ""
         conf = 0
+        engine_name = "Morphological Heuristic"
 
-        if self.tesseract_available and w >= 25 and h >= 15:
+        # If RapidOCR available, only run neural OCR on significant IC/MCU packages where markings physically exist
+        # Small passives (resistors/capacitors) are covered by full-board silkscreen OCR
+        is_large_ic = ("IC" in comp_type.upper() or "MCU" in comp_type.upper() or "SOC" in comp_type.upper()) and (w >= 50 and h >= 25)
+        if self.rapid_ocr_available and is_large_ic:
             try:
-                # Upscale small packages for OCR legibility
-                scale = max(2, int(100 / max(w, h)))
-                scaled = cv2.resize(thresh, (w * scale, h * scale), interpolation=cv2.INTER_CUBIC)
-                data = self.pytesseract.image_to_data(scaled, output_type=self.pytesseract.Output.DICT, config="--psm 6")
-                texts = [txt.strip() for txt in data.get("text", []) if txt.strip()]
-                raw_text = " ".join(texts)
-                confs = [float(c) for c in data.get("conf", []) if c != "-1"]
-                conf = int(sum(confs) / len(confs)) if confs else 0
+                # Upscale package crop for neural OCR legibility
+                scale = max(1, min(3, int(150 / max(w, h))))
+                scaled_roi = cv2.resize(roi, (w * scale, h * scale), interpolation=cv2.INTER_CUBIC) if scale > 1 else roi
+                
+                out = self.ocr_engine(scaled_roi)
+                if out and hasattr(out, "txts") and out.txts:
+                    raw_text = " ".join([str(t).strip() for t in out.txts if str(t).strip()])
+                    scores = getattr(out, "scores", []) or []
+                    conf = int(sum(scores) / len(scores) * 100) if scores else 80
+                    engine_name = "RapidOCR (PP-OCRv6 ONNX)"
             except Exception:
-                raw_text = ""
-                conf = 0
+                pass
 
         # Pattern match reference designators
         ref_des = None
@@ -73,7 +117,8 @@ class PCBMarkingAnalyzer:
             "raw_text": raw_text,
             "reference_designator": ref_des,
             "pin_count_estimate": pin_count_estimate,
-            "ocr_confidence": conf
+            "ocr_confidence": conf,
+            "ocr_engine": engine_name
         }
 
     def _estimate_pin_count(self, gray: np.ndarray, comp_type: str) -> Optional[int]:
@@ -89,23 +134,20 @@ class PCBMarkingAnalyzer:
         v_proj = np.sum(edges, axis=0)
         h_proj = np.sum(edges, axis=1)
 
-        # Count periodic peaks on perimeter
-        peaks_x = np.where(v_proj > np.mean(v_proj) * 1.5)[0]
-        peaks_y = np.where(h_proj > np.mean(h_proj) * 1.5)[0]
-
         type_up = comp_type.upper()
+        aspect = float(w) / float(h)
+
         if "IC" in type_up or "MCU" in type_up:
-            # Dual-in-line or Quad-flat package estimation
-            aspect = float(w) / float(h)
-            if aspect > 2.5:
-                return 28  # Classic DIP-28 form factor
+            if aspect > 2.2:
+                # DIP-28 or DIP-16
+                return 28 if w > 50 else 16
             elif 0.8 <= aspect <= 1.2:
-                return 32  # Classic QFP-32 form factor
-        elif "LDO" in type_up or "REGULATOR" in type_up:
-            return 3  # Standard 3-pin + tab SOT-223
-        elif "CRYSTAL" in type_up or "CLOCK" in type_up:
-            return 2
-        elif "CAPACITOR" in type_up or "RESISTOR" in type_up:
-            return 2
+                # QFP/QFN package
+                return 32 if w < 60 else (48 if w < 90 else 64)
+            return 8 if w < 30 else 16
+        elif "LDO" in type_up or "TRANSISTOR" in type_up:
+            return 3  # SOT-223 / TO-252 (3 pins + heat tab)
+        elif "CLOCK" in type_up or "OSCILLATOR" in type_up:
+            return 2  # HC-49S 2 leads
 
         return None

@@ -1,8 +1,8 @@
 # PROJECT SUMMARY: RE:BOOT
 ## Universal Component-Aware Electronics Resurrection Platform
 
-**Current Status:** Phase 5 Completed & Verified  
-**Baseline Git Commit:** `f5d7bc6` $\rightarrow$ Phase 5  
+**Current Status:** Phase 6 Completed & Verified  
+**Baseline Git Commit:** `aa6f536` $\rightarrow$ Phase 6  
 **Core Mission:** Autonomous AI-powered diagnostic and resurrection framework for post-consumer and obsolete electronic devices ("PCBs as Electronic Patients").
 
 ---
@@ -19,16 +19,18 @@ reboot/
 │   ├── src/services/             # API clients (rebootAPI, exportPDF) & TypeScript types
 │   └── src/demo/                 # DemoController & hardware preset orchestrators
 ├── backend/                      # FastAPI Python Application
-│   ├── api/analysis.py           # Primary scan, HIL telemetry, post-repair verify & chat endpoints
+│   ├── api/analysis.py           # Primary scan, HIL telemetry, datasheet lookup & chat endpoints
 │   ├── hardware/                 # HIL Hardware-in-the-Loop Diagnostic Engine & Multimeter Bridge
-│   ├── schemas/models.py         # Pydantic schemas for ElectronicPatient, HIL & Structural Intelligence
+│   ├── schemas/models.py         # Pydantic schemas for ElectronicPatient, Datasheets, Circuit & HIL
 │   └── vision/                   # PCBSegmenter (contour isolation & perspective warping)
 ├── ai_engine/                    # Deep Learning & Multi-Stage Diagnostic Pipeline
 │   ├── vision/                   # PCBDetector (YOLOv8 + MultiStageIdentifier + PCBMarkingAnalyzer)
 │   │   └── pcb_profiles/         # Reference profiles (Arduino Uno, Mega, ESP32, Raspberry Pi Pico)
+│   ├── datasheet/                # IntelligentDatasheetEngine (JEDEC specs, pinouts, absolute max)
+│   ├── circuit/                  # CircuitUnderstandingEngine (Topology hypotheses & Ref-Des OCR)
 │   ├── health_engine/            # HealthAnalyzer (Subsystem partitioning & ELI Life Score)
 │   ├── diagnosis/                # FaultEngine & MultiModalFaultEngine (Optical + Electrical telemetry)
-│   ├── digital_twin/             # ComponentDatabase (RE-ECD 22 records) & StructuralIntelligence
+│   ├── digital_twin/             # ComponentDatabase (RE-ECD 30 records) & StructuralIntelligence
 │   └── recommendation/           # IntelligentRepairAssistant & SecondLifeRecommender
 ├── data/                         # RE-ECD dataset (reboot_component_dataset.json) & manager
 └── models/                       # YOLOv8 weights (models/pcb_detection/best.pt)
@@ -38,38 +40,42 @@ reboot/
 
 ## 2. Core Capabilities & Milestone Progress
 
-### A. Computer Vision & Component Intelligence (Phase 1, Phase 5)
-- **YOLOv8 Detection:** 22-class trained model detecting ICs, capacitors, resistors, regulators, crystals, connectors, etc.
-- **Hallucination Rejection:** `ComponentValidator` inspects physical pin density, aspect ratios, and copper contrast.
-- **Profile-Independent Multi-Stage Identifier:**
-  - Evaluates package geometry (`DIP-28`, `QFP-32`, `SOT-223`, `SOIC-8`, `HC-49S`).
-  - `PCBMarkingAnalyzer` extracts optical markings and estimates lead counts.
-  - Categorizes into strict intelligence tiers: **Identified** (verified MPN), **Classified** (validated packaging), and **Detected** (raw optical bounding box).
-- **Reference Board Profiles:** Grounding profiles for **Arduino Uno R3**, **Arduino Mega 2560**, **ESP32 DevKit V1**, and **Raspberry Pi Pico RP2040**.
+### A. Advanced Component Recognition (Phase 1, Phase 5, Phase 6)
+- **YOLOv8 Object Detection**: 22-class model localizing ICs, passives, connectors, and regulators.
+- **RapidOCR Neural Scene Text**: Native ONNX-runtime neural OCR extracting full-board silkscreen labels (`3V3`, `5V`, `VIN`, `GND`, `RST`, `TX1`, `SDA`, `SCL`) and IC package laser etchings without requiring host Tesseract binaries.
+- **Strict Classification Tiers**: Distinguishes **Identified** (verified MPN), **Classified** (validated packaging geometry), **Detected** (raw optical bounding box), and **Electrically Verified** (probe confirmed).
 
-### B. RE-ECD (RE:BOOT Electronics Component Dataset) (Phase 2, Phase 5)
-- Expanded from 16 to **22 comprehensive, JEDEC/datasheet verified records** (`data/reboot_component_dataset.json`).
-- Includes STM32F103C8T6, ATmega328P, ATmega2560, RP2040, ESP32-WROOM-32, ATtiny85, 74HC595, AMS1117, LM2596S, FT232RL, MPU-6050, and timing crystals.
-- Contains electrical specs, failure modes, rework thermal profiles, pinout compatibility, and salvage valuations.
+### B. Intelligent Datasheet Engine (Phase 6)
+- Automated semiconductor specification retrieval for identified components.
+- Ingests manufacturer provenance, package types, pin configurations, operating voltages/currents, absolute maximum ratings, failure modes, and safe hot-air rework parameters.
+- Exposed via `/api/analysis/datasheet/{part_number}` and interactive frontend modal cards.
 
-### C. Hardware-in-the-Loop (HIL) Multi-Modal Engine (Phase 3)
-- Software HIL framework for automated probe and multimeter measurements (voltage rails, continuous grounds, I2C/SPI bus scan).
-- Correlates optical surface anomalies with electrical telemetry; distinguishes **Suspected** faults from **Electrically Verified** faults.
+### C. Circuit Understanding & Topology Hypotheses (Phase 6)
+- Partitions components into functional circuit subsystems (Power Delivery Network, Processing Core, Communication Bus, I/O Matrix).
+- Formulates confidence-rated topology hypotheses (e.g. LDO + Decoupling pair, Crystal + MCU oscillator loop).
+- Prominently enforces the mandatory electrical rule: *Never claim physical continuity based solely on visual proximity without multimeter confirmation.*
 
-### D. PCB Structural Intelligence & Circuit Graph (Phase 4)
-- Partitions the board into functional sections: Power Supply, Processing Core, Communication Bus, and I/O Header Matrix.
-- Builds an adjacency network graph analyzing node degree centrality and bus routing dependencies.
-- Generates post-repair verification checklists and compatible component alternatives.
+### D. Deep Root-Cause Reasoning (Phase 6)
+- Synthesizes optical bounding boxes, datasheet limits, circuit topologies, and HIL electrical measurements.
+- Outputs primary root-cause hypotheses along with differential alternative explanations to prevent misdiagnosis.
+- Prescribes non-destructive step-by-step bench probe verification procedures.
 
-### E. Dynamic Health, Vitals & Second-Life Recommendation
-- **Health Analyzer:** Calculates the **Electronic Life Index (ELI)** (0–100%) and categorizes subsystem health (Healthy, Warning, Critical).
-- **Subsystem Flag Inheritance:** A critical failure in any core component flags the entire subsystem as Critical.
-- **Circular Economy Grading:** Fraunhofer LCA-audited second-life recommendations (Edge IoT, STEM Educational Kit, Active Silicon Harvesting, or Copper Recovery).
+### E. RE-ECD (RE:BOOT Electronics Component Dataset) Evolution (Phase 2, Phase 5, Phase 6)
+- Expanded to **30 comprehensive, JEDEC/datasheet verified records** (`data/reboot_component_dataset.json`).
+- Features multi-field query search (`data/dataset_manager.py`), category/subsystem filtering, duplicate prevention, and provenance tracking.
+
+### F. Hardware-in-the-Loop (HIL) Multi-Modal Engine (Phase 3)
+- Evaluates physical or simulated multimeter measurements (voltage rails, ground continuity, bus scans).
+- Correlates optical surface anomalies with live electrical telemetry.
+
+### G. Second-Life Circular Intelligence (Phase 2, Phase 5)
+- Fraunhofer LCA-audited circular economy recommendations (Smart Ag / Edge IoT Node, Educational STEM Kit, Active Silicon Extraction, or Copper Recovery).
 
 ---
 
 ## 3. Test & Verification Baseline
 
 - **Backend End-to-End Test Suite (`backend/run_full_suite.py`):** 5/5 passing (100%).
-- **Multi-Board Ground Truth Benchmark (`backend/ground_truth_benchmark.py`):** Verified across 3 physical PCB images with $<335\text{ ms}$ average latency.
-- **Frontend Build (`npm run build`):** 0 errors, 2568 modules transformed in $8.89\text{s}$.
+- **Phase 6 Comprehensive Benchmark (`backend/phase6_benchmark.py`):** 5/5 capabilities verified (100%).
+- **Multi-Board Optical Inference Benchmark:** Verified on real hardware images (`test_board.jpg`, webp captures) with 31–32 components detected per board.
+- **Frontend Production Build (`npm --prefix frontend run build`):** 0 errors, 2568 modules transformed in $5.50\text{s}$.

@@ -109,6 +109,54 @@ class StructuralIntelligenceData(BaseModel):
     functional_sections: List[FunctionalSection]
     graph_density: float
 
+class FunctionalCircuitData(BaseModel):
+    circuit_name: str
+    primary_voltage_rails: List[str]
+    status: str
+    component_count: int
+    key_components: List[str]
+    circuit_role: str
+    electrical_verification_rail: Optional[str] = None
+
+class TopologyHypothesisData(BaseModel):
+    hypothesis_id: str
+    circuit: str
+    description: str
+    confidence_score: float
+    evidence: List[str]
+    verification_procedure: str
+    electrical_status: str
+
+class CircuitUnderstandingData(BaseModel):
+    functional_circuits: List[FunctionalCircuitData]
+    topology_hypotheses: List[TopologyHypothesisData]
+    associated_components_count: int
+    ref_des_match_count: int
+    engineering_disclaimer: str
+
+class RootCauseAnalysisData(BaseModel):
+    primary_hypothesis: str
+    confidence_score: float
+    evidence: List[str]
+    alternative_explanations: List[str]
+    verification_procedure: str
+    repair_recommendation: str
+
+class DatasheetInfo(BaseModel):
+    part_number: str
+    manufacturer: str
+    category: str
+    functional_description: str
+    package: Dict[str, Any]
+    pin_configuration: List[str]
+    electrical_characteristics: Dict[str, Any]
+    absolute_maximum_ratings: Dict[str, Any]
+    failure_modes: List[Dict[str, Any]]
+    rework_parameters: Dict[str, Any]
+    salvage_value_usd: Optional[float] = 0.50
+    provenance: Dict[str, Any]
+    is_verified_datasheet: bool
+
 class ElectronicPatient(BaseModel):
     patientId: str
     boardName: str
@@ -124,3 +172,6 @@ class ElectronicPatient(BaseModel):
     processed_image_base64: Optional[str] = None
     hilTelemetry: Optional[HILTelemetryData] = None
     structuralIntelligence: Optional[StructuralIntelligenceData] = None
+    circuitUnderstanding: Optional[CircuitUnderstandingData] = None
+    rootCauseAnalysis: Optional[RootCauseAnalysisData] = None
+    datasheets: Optional[Dict[str, DatasheetInfo]] = None

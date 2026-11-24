@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { AlertTriangle, ShieldCheck, HelpCircle, FileText, CheckCircle2 } from 'lucide-react';
+import { AlertTriangle, ShieldCheck, HelpCircle, FileText, CheckCircle2, Activity } from 'lucide-react';
 
 export default function MedicalReport() {
     const { phase, data } = useDemo();
@@ -82,6 +82,35 @@ export default function MedicalReport() {
                     </div>
                 )}
             </div>
+
+            {data.rootCauseAnalysis && (
+                <div className="mt-6 bg-black/70 p-4 border border-primary/20 rounded-lg">
+                    <span className="block text-primary font-mono text-xs uppercase tracking-wider mb-2 font-bold flex items-center gap-1.5">
+                        <Activity className="w-3.5 h-3.5 text-primary" />
+                        Root Cause Hypothesis & Differential Alternatives
+                    </span>
+                    <div className="mb-3 flex items-center justify-between flex-wrap gap-2">
+                        <span className="text-white font-mono text-sm font-semibold">{data.rootCauseAnalysis.primary_hypothesis}</span>
+                        <span className="text-xs font-mono text-cyan-400 bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-500/30">
+                            Confidence: {Math.round(data.rootCauseAnalysis.confidence_score * 100)}%
+                        </span>
+                    </div>
+
+                    {data.rootCauseAnalysis.alternative_explanations && data.rootCauseAnalysis.alternative_explanations.length > 0 && (
+                        <div className="mt-3 pt-3 border-t border-gray-800">
+                            <span className="text-gray-400 font-mono text-xs uppercase block mb-1.5">Alternative Differential Explanations:</span>
+                            <ul className="space-y-1">
+                                {data.rootCauseAnalysis.alternative_explanations.map((alt, idx) => (
+                                    <li key={idx} className="text-gray-400 font-mono text-xs flex items-start gap-1.5">
+                                        <span className="text-gray-600 select-none">•</span>
+                                        <span>{alt}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </div>
+            )}
         </motion.div>
     );
 }
