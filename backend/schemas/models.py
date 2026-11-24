@@ -10,6 +10,8 @@ class ComponentData(BaseModel):
     position: Optional[List[int]] = None
     subsystem: Optional[str] = None
     importance: Optional[str] = None
+    intelligence_tier: Optional[str] = "Identified"
+    intelligence_desc: Optional[str] = None
 
 class SubsystemData(BaseModel):
     name: str
@@ -29,11 +31,23 @@ class DiagnosisData(BaseModel):
     faultStatus: Optional[str] = "Suspected"
     evidenceTrace: Optional[str] = None
 
+class CompatibleAlternative(BaseModel):
+    part_number: str
+    manufacturer: str
+    package: str
+    compatibility_pct: int
+    pin_compatible: bool
+    max_current: Optional[str] = None
+    notes: str
+
 class RepairPlan(BaseModel):
     steps: List[str]
     preserve: List[str]
     safeTemperatureRange: Optional[str] = None
     verificationProcedure: Optional[str] = None
+    compatibleAlternatives: Optional[List[CompatibleAlternative]] = None
+    projectedLifeIndexPostRepair: Optional[int] = None
+    verificationChecklist: Optional[List[str]] = None
 
 class EnvironmentalImpactData(BaseModel):
     embodiedCarbonSavedKg: Optional[float] = 2.4
@@ -72,6 +86,23 @@ class HILTelemetryData(BaseModel):
     confidence_score: int
     rails: List[ElectricalRailData]
     buses: List[BusTelemetryData]
+    is_post_repair_verified: Optional[bool] = False
+
+class CircuitEdge(BaseModel):
+    net_type: str
+    relationship: str
+    direction: str
+
+class FunctionalSection(BaseModel):
+    name: str
+    status: str
+    voltage_rail: str
+    active_node_count: int
+
+class StructuralIntelligenceData(BaseModel):
+    total_nodes: int
+    functional_sections: List[FunctionalSection]
+    graph_density: float
 
 class ElectronicPatient(BaseModel):
     patientId: str
@@ -87,3 +118,4 @@ class ElectronicPatient(BaseModel):
     secondLife: SecondLifeData
     processed_image_base64: Optional[str] = None
     hilTelemetry: Optional[HILTelemetryData] = None
+    structuralIntelligence: Optional[StructuralIntelligenceData] = None

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { Cpu, Zap, Radio, LayoutGrid, CheckCircle2, AlertTriangle, XCircle, ShieldCheck, Gauge, Terminal } from 'lucide-react';
+import { Cpu, Zap, Radio, LayoutGrid, CheckCircle2, AlertTriangle, XCircle, ShieldCheck, Gauge, Terminal, GitCommit } from 'lucide-react';
 
 export default function SystemMap() {
     const { phase, data } = useDemo();
@@ -10,6 +10,7 @@ export default function SystemMap() {
     if (!isVisible) return null;
 
     const hilData = data.hilTelemetry;
+    const structData = data.structuralIntelligence;
 
     const getIcon = (name: string) => {
         if (name.includes('Processing')) return <Cpu className="w-5 h-5" />;
@@ -55,22 +56,43 @@ export default function SystemMap() {
                 <div>
                     <h2 className="text-xl font-mono text-white tracking-widest uppercase flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-primary" />
-                        Component-Aware Digital Twin & Hardware In-The-Loop (HIL)
+                        Circuit-Aware Digital Twin & Structural Intelligence
                     </h2>
                     <p className="text-xs font-mono text-gray-400 mt-1">
-                        Subsystem Telemetry, Live Rail Probing & Multi-Modal Verification Mesh
+                        Functional PCB Sections, Component Relationship Mesh & Live Hardware Probing
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
+                    {structData && (
+                        <span className="flex items-center gap-1.5 text-xs font-mono text-gray-300 bg-white/5 px-2.5 py-1 rounded border border-white/10">
+                            <GitCommit className="w-3.5 h-3.5 text-primary" /> Mesh Density: {structData.graph_density}
+                        </span>
+                    )}
                     <span className="flex items-center gap-1.5 text-xs font-mono text-primary bg-primary/10 px-2.5 py-1 rounded border border-primary/30">
                         <Gauge className="w-3.5 h-3.5" /> Source: {hilData?.instrumentation_source || 'Hardware Probe'}
                     </span>
-                    <span className="flex items-center gap-1 text-xs font-mono text-emerald-400">
-                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        Sync Confirmed
-                    </span>
                 </div>
             </div>
+
+            {/* Functional PCB Sections Strip */}
+            {structData && structData.functional_sections && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    {structData.functional_sections.map((sec, sIdx) => (
+                        <div key={sIdx} className="bg-black/60 border border-gray-800 p-3 rounded-lg flex flex-col justify-between">
+                            <div className="flex justify-between items-center mb-1">
+                                <span className="text-xs font-mono text-white font-bold">{sec.name}</span>
+                                {getStatusBadge(sec.status)}
+                            </div>
+                            <div className="text-[11px] font-mono text-gray-400">
+                                Rail: <span className="text-primary">{sec.voltage_rail}</span>
+                            </div>
+                            <div className="text-[10px] font-mono text-gray-500 mt-1">
+                                Active Nodes: {sec.active_node_count}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             {/* Subsystems Map */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">

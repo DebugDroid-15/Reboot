@@ -1,5 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form
-from schemas.models import ElectronicPatient, HILTelemetryData
+from schemas.models import ElectronicPatient, HILTelemetryData, StructuralIntelligenceData
 from pydantic import BaseModel
 from datetime import datetime
 import sys
@@ -21,6 +21,8 @@ from ai_engine.vision.pcb_detector import PCBDetector
 from ai_engine.health_engine.life_score import HealthAnalyzer
 from ai_engine.diagnosis.multi_modal_engine import MultiModalFaultEngine
 from ai_engine.recommendation.second_life_engine import SecondLifeRecommender
+from ai_engine.recommendation.repair_engine import IntelligentRepairAssistant
+from ai_engine.digital_twin.pcb_structural_intelligence import PCBStructuralIntelligence
 from hardware.hil_diagnostic_engine import get_hil_engine
 from .demo_data import get_demo_board
 
@@ -31,6 +33,8 @@ print(f"[analysis] detector vision_mode={detector.vision_mode}, model_available=
 health_analyzer = HealthAnalyzer()
 multi_modal_engine = MultiModalFaultEngine()
 second_life_engine = SecondLifeRecommender()
+repair_assistant = IntelligentRepairAssistant()
+structural_intel = PCBStructuralIntelligence()
 hil_engine = get_hil_engine()
 
 @router.post("/scan", response_model=ElectronicPatient)
@@ -40,8 +44,8 @@ async def scan_board(
     condition: str = Form("healthy")
 ):
     """
-    Triggers a board scan, invoking YOLO detection, health scoring, multi-modal HIL fault diagnosis,
-    and second-life recommendation dynamically.
+    Triggers a board scan, invoking YOLO detection, structural intelligence, health scoring,
+    multi-modal HIL fault diagnosis, and repair assistance dynamically.
     """
     print("[scan_board] ENTER", flush=True)
     patient_data = get_demo_board(board_type, condition)
@@ -65,32 +69,81 @@ async def scan_board(
             patient_data["components"] = detections
             patient_data["totalComponents"] = len(detections)
             
-            # Run Intelligence Engines
+            # 1. Structural Intelligence & Relationship Graph
+            struct_res = structural_intel.analyze_board_structure(
+                detections=detections,
+                img_shape=annotated_img.shape,
+                board_type=board_type
+            )
+            patient_data["structuralIntelligence"] = {
+                "total_nodes": struct_res["total_nodes"],
+                "functional_sections": struct_res["functional_sections"],
+                "graph_density": struct_res["graph_density"]
+            }
+            
+            # 2. Health & Vitals
             health_results = health_analyzer.calculate_vitals(detections)
             patient_data["lifeIndex"] = health_results["lifeIndex"]
             patient_data["vitals"] = health_results["vitals"]
             patient_data["subsystems"] = health_results["subsystems"]
             
-            # Multi-Modal Fault Diagnosis (Optical + Electrical Correlation)
+            # 3. Multi-Modal Fault Diagnosis (Optical + Electrical Correlation)
             multi_modal_res = multi_modal_engine.diagnose_multimodal(
                 detections=detections,
                 board_type=board_type
             )
             patient_data["diagnosis"] = multi_modal_res["diagnosis"]
-            patient_data["repairPlan"] = multi_modal_res["repairPlan"]
             patient_data["hilTelemetry"] = multi_modal_res.get("hilReport")
             
+            # 4. Intelligent Repair Assistant (Compatibility Matrix & Health Projection)
+            affected_comp = multi_modal_res["diagnosis"]["affectedComponent"]
+            severity = multi_modal_res["diagnosis"]["severity"]
+            repair_strat = repair_assistant.evaluate_repair_strategy(
+                affected_component=affected_comp,
+                current_life_index=health_results["lifeIndex"],
+                severity=severity
+            )
+            
+            base_plan = multi_modal_res["repairPlan"]
+            base_plan["compatibleAlternatives"] = repair_strat["compatible_alternatives"]
+            base_plan["projectedLifeIndexPostRepair"] = repair_strat["projected_life_index_post_repair"]
+            base_plan["verificationChecklist"] = repair_strat["verification_checklist"]
+            patient_data["repairPlan"] = base_plan
+            
+            # 5. Second-Life Circular Intelligence
             patient_data["secondLife"] = second_life_engine.recommend(health_results["lifeIndex"], detections)
             patient_data["status"] = "Analyzed" if health_results["lifeIndex"] > 50 else "Critical"
                 
         await asyncio.sleep(0.3)
     else:
-        # For preset/demo scans, ensure HIL telemetry is also populated
+        # For preset/demo scans, ensure structural & HIL telemetry is also populated
         hil_sim = multi_modal_engine.diagnose_multimodal(
             detections=patient_data["components"],
             board_type=board_type
         )
         patient_data["hilTelemetry"] = hil_sim.get("hilReport")
+        
+        affected = patient_data["diagnosis"]["affectedComponent"]
+        sev = patient_data["diagnosis"]["severity"]
+        repair_strat = repair_assistant.evaluate_repair_strategy(
+            affected_component=affected,
+            current_life_index=patient_data["lifeIndex"],
+            severity=sev
+        )
+        patient_data["repairPlan"]["compatibleAlternatives"] = repair_strat["compatible_alternatives"]
+        patient_data["repairPlan"]["projectedLifeIndexPostRepair"] = repair_strat["projected_life_index_post_repair"]
+        patient_data["repairPlan"]["verificationChecklist"] = repair_strat["verification_checklist"]
+        
+        patient_data["structuralIntelligence"] = {
+            "total_nodes": len(patient_data["components"]),
+            "functional_sections": [
+                { "name": "Power Section", "status": "Fault" if "AMS1117" in affected else "Nominal", "voltage_rail": "5V / 3.3V / VIN", "active_node_count": 2 },
+                { "name": "Processing Core", "status": "Nominal", "voltage_rail": "5V VCC", "active_node_count": 2 },
+                { "name": "Communication Bus", "status": "Nominal", "voltage_rail": "5V USB", "active_node_count": 1 },
+                { "name": "I/O Header Matrix", "status": "Nominal", "voltage_rail": "GPIO", "active_node_count": 1 }
+            ],
+            "graph_density": 0.83
+        }
     
     return patient_data
 
@@ -101,15 +154,33 @@ class ManualMeasurementInput(BaseModel):
 
 @router.post("/hil/evaluate")
 async def evaluate_hil_measurements(req: ManualMeasurementInput):
-    """
-    Direct endpoint for technicians or serial probes to submit multimeter readings.
-    """
     report = hil_engine.evaluate_measurements(
         board_type=req.board_type,
         raw_measurements=req.measurements,
         source=req.source
     )
     return report.dict()
+
+class PostRepairInput(BaseModel):
+    board_type: str = "arduino_uno"
+    repaired_component: str
+    pre_repair_life_index: int
+    measurements: List[Dict[str, Any]]
+    source: str = "manual_dmm"
+
+@router.post("/hil/post-repair-verify")
+async def verify_post_repair_endpoint(req: PostRepairInput):
+    """
+    Submits post-repair bench verification measurements to certify recovery.
+    """
+    result = hil_engine.verify_post_repair(
+        board_type=req.board_type,
+        repaired_component=req.repaired_component,
+        post_measurements=req.measurements,
+        pre_repair_life_index=req.pre_repair_life_index,
+        source=req.source
+    )
+    return result.dict()
 
 class ChatRequest(BaseModel):
     failure_title: str

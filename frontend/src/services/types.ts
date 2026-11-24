@@ -7,6 +7,8 @@ export interface ComponentData {
   position?: number[];
   subsystem?: string;
   importance?: string;
+  intelligence_tier?: string;
+  intelligence_desc?: string;
 }
 
 export interface SubsystemData {
@@ -30,11 +32,24 @@ export interface DiagnosisData {
   evidenceTrace?: string;
 }
 
+export interface CompatibleAlternative {
+  part_number: string;
+  manufacturer: string;
+  package: string;
+  compatibility_pct: number;
+  pin_compatible: boolean;
+  max_current?: string;
+  notes: string;
+}
+
 export interface RepairPlan {
   steps: string[];
   preserve: string[];
   safeTemperatureRange?: string;
   verificationProcedure?: string;
+  compatibleAlternatives?: CompatibleAlternative[];
+  projectedLifeIndexPostRepair?: number;
+  verificationChecklist?: string[];
 }
 
 export interface EnvironmentalImpactData {
@@ -78,6 +93,20 @@ export interface HILTelemetryData {
   confidence_score: number;
   rails: ElectricalRailData[];
   buses: BusTelemetryData[];
+  is_post_repair_verified?: boolean;
+}
+
+export interface FunctionalSection {
+  name: string;
+  status: string;
+  voltage_rail: string;
+  active_node_count: number;
+}
+
+export interface StructuralIntelligenceData {
+  total_nodes: number;
+  functional_sections: FunctionalSection[];
+  graph_density: number;
 }
 
 export interface ElectronicPatient {
@@ -94,6 +123,7 @@ export interface ElectronicPatient {
   secondLife: SecondLifeData;
   processed_image_base64?: string;
   hilTelemetry?: HILTelemetryData;
+  structuralIntelligence?: StructuralIntelligenceData;
 }
 
 export interface SecondLifeRecommendation {
