@@ -48,6 +48,31 @@ class SecondLifeData(BaseModel):
     recoveredCapabilities: List[str]
     environmentalImpact: Optional[EnvironmentalImpactData] = None
 
+class ElectricalRailData(BaseModel):
+    net_name: str
+    nominal_value: float
+    measured_value: float
+    unit: str
+    tolerance_pct: float
+    source: str
+    status: str
+    notes: Optional[str] = None
+
+class BusTelemetryData(BaseModel):
+    bus_type: str
+    status: str
+    detected_devices: List[str]
+    pullup_health: str
+    notes: Optional[str] = None
+
+class HILTelemetryData(BaseModel):
+    session_id: str
+    instrumentation_source: str
+    overall_electrical_health: str
+    confidence_score: int
+    rails: List[ElectricalRailData]
+    buses: List[BusTelemetryData]
+
 class ElectronicPatient(BaseModel):
     patientId: str
     boardName: str
@@ -61,3 +86,4 @@ class ElectronicPatient(BaseModel):
     repairPlan: RepairPlan
     secondLife: SecondLifeData
     processed_image_base64: Optional[str] = None
+    hilTelemetry: Optional[HILTelemetryData] = None

@@ -52,6 +52,34 @@ export interface SecondLifeData {
   environmentalImpact?: EnvironmentalImpactData;
 }
 
+export interface ElectricalRailData {
+  net_name: string;
+  nominal_value: number;
+  measured_value: number;
+  unit: string;
+  tolerance_pct: number;
+  source: string;
+  status: 'Pass' | 'High' | 'Low' | 'OpenCircuit' | 'ShortToGnd' | string;
+  notes?: string;
+}
+
+export interface BusTelemetryData {
+  bus_type: string;
+  status: string;
+  detected_devices: string[];
+  pullup_health: string;
+  notes?: string;
+}
+
+export interface HILTelemetryData {
+  session_id: string;
+  instrumentation_source: string;
+  overall_electrical_health: string;
+  confidence_score: number;
+  rails: ElectricalRailData[];
+  buses: BusTelemetryData[];
+}
+
 export interface ElectronicPatient {
   patientId: string;
   boardName: string;
@@ -65,6 +93,7 @@ export interface ElectronicPatient {
   repairPlan: RepairPlan;
   secondLife: SecondLifeData;
   processed_image_base64?: string;
+  hilTelemetry?: HILTelemetryData;
 }
 
 export interface SecondLifeRecommendation {

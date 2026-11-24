@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { Cpu, Zap, Radio, LayoutGrid, CheckCircle2, AlertTriangle, XCircle, ShieldCheck } from 'lucide-react';
+import { Cpu, Zap, Radio, LayoutGrid, CheckCircle2, AlertTriangle, XCircle, ShieldCheck, Gauge, Terminal } from 'lucide-react';
 
 export default function SystemMap() {
     const { phase, data } = useDemo();
@@ -8,6 +8,8 @@ export default function SystemMap() {
     const isActive = phase === 'DIGITAL_TWIN';
 
     if (!isVisible) return null;
+
+    const hilData = data.hilTelemetry;
 
     const getIcon = (name: string) => {
         if (name.includes('Processing')) return <Cpu className="w-5 h-5" />;
@@ -17,17 +19,17 @@ export default function SystemMap() {
     };
 
     const getStatusBadge = (status: string) => {
-        if (status === 'Healthy') {
+        if (status === 'Healthy' || status === 'Nominal' || status === 'Pass') {
             return (
                 <span className="flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
                     <CheckCircle2 className="w-3 h-3" /> Nominal
                 </span>
             );
         }
-        if (status === 'Warning') {
+        if (status === 'Warning' || status === 'Low' || status === 'High') {
             return (
                 <span className="flex items-center gap-1 text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
-                    <AlertTriangle className="w-3 h-3" /> Degraded
+                    <AlertTriangle className="w-3 h-3" /> Alert
                 </span>
             );
         }
@@ -39,7 +41,7 @@ export default function SystemMap() {
     };
 
     const getBorderColor = (status: string) => {
-        if (status === 'Healthy') return 'border-emerald-500/40 hover:border-emerald-400';
+        if (status === 'Healthy' || status === 'Nominal') return 'border-emerald-500/40 hover:border-emerald-400';
         if (status === 'Warning') return 'border-amber-500/50 hover:border-amber-400';
         return 'border-rose-500/60 hover:border-rose-400';
     };
@@ -53,52 +55,88 @@ export default function SystemMap() {
                 <div>
                     <h2 className="text-xl font-mono text-white tracking-widest uppercase flex items-center gap-2">
                         <ShieldCheck className="w-5 h-5 text-primary" />
-                        Component-Aware Digital Twin
+                        Component-Aware Digital Twin & Hardware In-The-Loop (HIL)
                     </h2>
                     <p className="text-xs font-mono text-gray-400 mt-1">
-                        Live Subsystem Telemetry Map & Component Connectivity Mesh
+                        Subsystem Telemetry, Live Rail Probing & Multi-Modal Verification Mesh
                     </p>
                 </div>
-                <div className="flex items-center gap-2">
-                    <span className="inline-block w-2 h-2 rounded-full bg-primary animate-ping"></span>
-                    <span className="text-xs font-mono text-primary uppercase">Hardware Sync: Active</span>
+                <div className="flex items-center gap-3">
+                    <span className="flex items-center gap-1.5 text-xs font-mono text-primary bg-primary/10 px-2.5 py-1 rounded border border-primary/30">
+                        <Gauge className="w-3.5 h-3.5" /> Source: {hilData?.instrumentation_source || 'Hardware Probe'}
+                    </span>
+                    <span className="flex items-center gap-1 text-xs font-mono text-emerald-400">
+                        <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Sync Confirmed
+                    </span>
                 </div>
             </div>
 
-            <div className="relative py-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 relative z-10">
-                    {data.subsystems.map((sys, idx) => (
-                        <div 
-                            key={idx} 
-                            className={`bg-black/80 border ${getBorderColor(sys.status)} p-5 rounded-lg backdrop-blur-md relative transition-all duration-300 shadow-lg`}
-                        >
-                            <div className="flex items-center justify-between gap-3 mb-4 border-b border-gray-800 pb-2">
-                                <div className="flex items-center gap-2">
-                                    <div className={`${sys.status === 'Healthy' ? 'text-emerald-400' : sys.status === 'Warning' ? 'text-amber-400' : 'text-rose-400'}`}>
-                                        {getIcon(sys.name)}
-                                    </div>
-                                    <h3 className="font-mono text-xs font-bold text-white uppercase tracking-wider">{sys.name}</h3>
+            {/* Subsystems Map */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                {data.subsystems.map((sys, idx) => (
+                    <div 
+                        key={idx} 
+                        className={`bg-black/80 border ${getBorderColor(sys.status)} p-5 rounded-lg backdrop-blur-md relative transition-all duration-300 shadow-lg`}
+                    >
+                        <div className="flex items-center justify-between gap-3 mb-4 border-b border-gray-800 pb-2">
+                            <div className="flex items-center gap-2">
+                                <div className={`${sys.status === 'Healthy' ? 'text-emerald-400' : sys.status === 'Warning' ? 'text-amber-400' : 'text-rose-400'}`}>
+                                    {getIcon(sys.name)}
                                 </div>
-                                {getStatusBadge(sys.status)}
+                                <h3 className="font-mono text-xs font-bold text-white uppercase tracking-wider">{sys.name}</h3>
                             </div>
-
-                            <div className="font-mono text-[11px] text-gray-400 mb-2 flex items-center justify-between">
-                                <span>Verified Active Nodes:</span>
-                                <span className="text-white font-bold">{sys.components.length}</span>
-                            </div>
-
-                            <div className="space-y-1.5 pl-2 border-l-2 border-gray-800">
-                                {sys.components.map((c, i) => (
-                                    <div key={i} className="flex items-center justify-between text-[11px] font-mono text-gray-300 bg-white/5 px-2 py-1 rounded">
-                                        <span className="truncate pr-2">{c}</span>
-                                        <span className="text-[10px] text-primary/80">OK</span>
-                                    </div>
-                                ))}
-                            </div>
+                            {getStatusBadge(sys.status)}
                         </div>
-                    ))}
-                </div>
+
+                        <div className="font-mono text-[11px] text-gray-400 mb-2 flex items-center justify-between">
+                            <span>Verified Active Nodes:</span>
+                            <span className="text-white font-bold">{sys.components.length}</span>
+                        </div>
+
+                        <div className="space-y-1.5 pl-2 border-l-2 border-gray-800">
+                            {sys.components.map((c, i) => (
+                                <div key={i} className="flex items-center justify-between text-[11px] font-mono text-gray-300 bg-white/5 px-2 py-1 rounded">
+                                    <span className="truncate pr-2">{c}</span>
+                                    <span className="text-[10px] text-primary/80">OK</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                ))}
             </div>
+
+            {/* Hardware-in-the-Loop (HIL) Probed Rails Strip */}
+            {hilData && hilData.rails && hilData.rails.length > 0 && (
+                <div className="bg-black/70 border border-primary/20 p-5 rounded-lg">
+                    <div className="flex justify-between items-center mb-3">
+                        <span className="text-xs font-mono text-primary uppercase tracking-widest flex items-center gap-2">
+                            <Terminal className="w-4 h-4" />
+                            Hardware In-The-Loop (HIL) Multimeter Rail Telemetry
+                        </span>
+                        <span className="text-[11px] font-mono text-gray-400">
+                            Electrical Health: <strong className={hilData.overall_electrical_health === 'Nominal' ? 'text-emerald-400' : 'text-rose-400'}>{hilData.overall_electrical_health}</strong>
+                        </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        {hilData.rails.map((rail, rIdx) => (
+                            <div key={rIdx} className="bg-white/5 border border-white/10 p-3 rounded flex flex-col justify-between">
+                                <div className="flex justify-between items-start mb-1">
+                                    <span className="font-mono text-[11px] text-gray-300 font-bold">{rail.net_name}</span>
+                                    {getStatusBadge(rail.status)}
+                                </div>
+                                <div className="text-xl font-mono font-black text-white my-1">
+                                    {rail.measured_value.toFixed(2)} <span className="text-xs font-normal text-gray-400">{rail.unit}</span>
+                                </div>
+                                <div className="text-[10px] font-mono text-gray-500">
+                                    Target: {rail.nominal_value.toFixed(2)}{rail.unit} (±{rail.tolerance_pct}%)
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
         </motion.div>
     );
 }
