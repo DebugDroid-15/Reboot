@@ -1,14 +1,22 @@
 """
 RE:BOOT Advanced Fault Localization & Cascading Failure Engine
-Phase 7 Upgrade:
-1. Probable faulty component and affected subsystem isolation.
-2. Root-cause ranking with differential uncertainty margins and probability weights.
-3. Cascading Failure Risk Assessment (e.g. LDO pass-through overvoltage destroying MCU/passives).
-4. Next Most Informative Measurement (NMIM) recommendation for non-destructive bench triage.
-5. Multi-modal correlation of visual anomalies, datasheet maximums, and electrical rail telemetry.
+Phase 8 Grounded Implementation:
+Provides:
+1. Grounded root-cause ranking with transparent heuristic priority scores and uncertainty margins.
+2. Explicit ambiguity handling: returns INSUFFICIENT_EVIDENCE when symptoms are ambiguous,
+   contradictory, or unconfirmed by electrical measurements.
+3. Multi-modal evidence provenance tracking: links optical observations, telemetry rails,
+   and RE-ECD datasheet limits.
+4. Cascading Failure Risk Assessment (e.g. LDO pass-through overvoltage destroying MCU/passives).
+5. Safe Next Most Informative Measurement (NMIM) recommendation enforcing electrical safety rules.
 """
 
 from typing import List, Dict, Any, Optional
+
+STATUS_NOMINAL = "NOMINAL"
+STATUS_FAULT_ISOLATED = "FAULT_ISOLATED"
+STATUS_INSUFFICIENT_EVIDENCE = "INSUFFICIENT_EVIDENCE"
+STATUS_AMBIGUOUS_SYMPTOMS = "AMBIGUOUS_SYMPTOMS"
 
 class FaultLocalizationEngine:
     def __init__(self):
@@ -51,37 +59,35 @@ class FaultLocalizationEngine:
         """
         Executes deep root-cause localization, cascading failure assessment,
         and recommends the next most informative bench measurement (NMIM).
+        Can return INSUFFICIENT_EVIDENCE or AMBIGUOUS_SYMPTOMS when data is inconclusive.
         """
-        # Normalize telemetry
         rails_list = []
-        if isinstance(hil_telemetry, dict) and "rails" in hil_telemetry:
-            rails_list = hil_telemetry["rails"]
+        provenance_source = "PROFILE_ESTIMATE"
+
+        if isinstance(hil_telemetry, dict):
+            rails_list = hil_telemetry.get("rails", [])
+            provenance_source = hil_telemetry.get("provenance", "SIMULATED_MEASUREMENT")
         elif isinstance(electrical_rails, list):
             rails_list = electrical_rails
 
-        # Identify faulty or suspect components
         critical_comps = [c for c in components if c.get("status") in ("Critical", "Fault")]
         warning_comps = [c for c in components if c.get("status") in ("Warning", "Degraded")]
         healthy_comps = [c for c in components if c.get("status") in ("Healthy", "Nominal")]
 
-        # If no explicit status on components, check rail status
-        rail_fault_detected = any(r.get("status") in ("Fault", "Low", "High", "ShortToGnd") for r in rails_list)
-        if rail_fault_detected and not critical_comps and not warning_comps:
-            for c in components:
-                c_name = c.get("name", "").upper()
-                c_type = c.get("type", "").upper()
-                if "REGULATOR" in c_type or "AMS1117" in c_name or "POWER" in c_name:
-                    critical_comps.append(c)
-                    break
+        # Analyze electrical rails
+        faulty_rails = [r for r in rails_list if r.get("status") in ("Fault", "Low", "High", "ShortToGnd")]
+        nominal_rails = [r for r in rails_list if r.get("status") in ("Pass", "Nominal")]
 
-        # Case 1: Board completely nominal
-        if not critical_comps and not warning_comps:
+        # SCENARIO 1: Completely nominal board
+        if not critical_comps and not warning_comps and not faulty_rails:
             return {
+                "diagnostic_status": STATUS_NOMINAL,
                 "primary_suspect": "None",
                 "primary_root_cause": {
                     "suspected_component": "None",
-                    "confidence_score": 0.98,
-                    "evidence_summary": "All electrical rails and visual topologies are within nominal tolerances."
+                    "confidence_score": 0.95,
+                    "confidence_level": "HIGH_CONFIDENCE",
+                    "evidence_summary": "All electrical rails and component visual features are within nominal tolerances."
                 },
                 "root_cause_ranking": [],
                 "cascading_risks": [],
@@ -103,41 +109,129 @@ class FaultLocalizationEngine:
                     "rationale": "Confirms board is operating safely within quiescent power limits.",
                     "priority": "Confirmatory"
                 },
-                "diagnostic_certainty": 0.98,
-                "uncertainty_factors": ["Latent gate oxide degradation requiring burn-in thermal cycling."]
+                "diagnostic_certainty": 0.95,
+                "uncertainty_factors": ["Latent gate oxide degradation requiring thermal burn-in testing."]
             }
 
-        # Case 2: Fault present - Rank suspects
-        ranked_suspects = []
-        troubled = critical_comps + warning_comps
+        # SCENARIO 2: Ambiguous Symptoms (e.g. conflicting rail anomalies without visual clue)
+        if len(faulty_rails) >= 2 and not critical_comps:
+            rail_names = [r.get("net_name", "RAIL") for r in faulty_rails]
+            return {
+                "diagnostic_status": STATUS_AMBIGUOUS_SYMPTOMS,
+                "primary_suspect": "UNDETERMINED",
+                "primary_root_cause": {
+                    "suspected_component": "Multiple Rails Involved",
+                    "confidence_score": 0.40,
+                    "confidence_level": "LOW_CONFIDENCE",
+                    "evidence_summary": f"Conflicting multi-rail anomalies detected across {', '.join(rail_names)}. Requires manual isolation."
+                },
+                "root_cause_ranking": [],
+                "cascading_risks": [],
+                "next_best_measurement": {
+                    "measurement_name": "Power Distribution Network Bus Isolation Probing",
+                    "probe_point_a": "5V Main Logic Rail",
+                    "probe_point_b": "3.3V Auxiliary Logic Rail",
+                    "expected_nominal": "High impedance isolation between distinct voltage domains (> 100k Ohms)",
+                    "fault_indicator": "< 10 Ohms indicates inter-rail short across multi-power ICs.",
+                    "instrument_mode": "DMM Cold Resistance Mode",
+                    "rationale": "Disentangles multiple rail anomalies before applying electrical power."
+                },
+                "next_most_informative_measurement": {
+                    "target_net": "POWER_DISTRIBUTION_NETWORK",
+                    "probe_test_points": ["5V Rail Pad", "3.3V Rail Pad"],
+                    "instrument_mode": "DMM Cold Resistance Mode",
+                    "expected_nominal": "> 100k Ohms Inter-Rail Isolation",
+                    "diagnostic_threshold": "< 10 Ohms Short",
+                    "rationale": "Disentangles multi-rail cross-talk without applying power.",
+                    "priority": "Immediate Pre-Power Isolation Check"
+                },
+                "diagnostic_certainty": 0.40,
+                "uncertainty_factors": [
+                    "Simultaneous multi-rail sags may stem from common ground path failure or input power supply droop.",
+                    "Lack of visual package discoloration prevents optical isolation."
+                ]
+            }
 
+        # SCENARIO 3: Fault isolated to suspect components
+        troubled = critical_comps + warning_comps
+        if not troubled and faulty_rails:
+            # Infer suspect component from rail
+            fault_net = faulty_rails[0].get("net_name", "")
+            for c in components:
+                c_name = c.get("name", "").upper()
+                c_type = c.get("type", "").upper()
+                if "5V" in fault_net and any(reg in c_name for reg in ["AMS1117-5.0", "7805", "REGULATOR"]):
+                    troubled.append(c)
+                    break
+                elif "3V3" in fault_net and any(reg in c_name for reg in ["AMS1117-3.3", "LP2985", "RT6150"]):
+                    troubled.append(c)
+                    break
+
+        if not troubled:
+            return {
+                "diagnostic_status": STATUS_INSUFFICIENT_EVIDENCE,
+                "primary_suspect": "UNDETERMINED",
+                "primary_root_cause": {
+                    "suspected_component": "Undetermined",
+                    "confidence_score": 0.35,
+                    "confidence_level": "INSUFFICIENT_EVIDENCE",
+                    "evidence_summary": "Rail anomaly detected but no associated component could be isolated with confidence."
+                },
+                "root_cause_ranking": [],
+                "cascading_risks": [],
+                "next_best_measurement": self._formulate_next_measurement("POWER_RAIL", rails_list),
+                "next_most_informative_measurement": {
+                    "target_net": faulty_rails[0].get("net_name", "UNKNOWN_NET") if faulty_rails else "VCC",
+                    "probe_test_points": ["VCC Output", "GND Shield"],
+                    "instrument_mode": "DMM Cold Resistance",
+                    "expected_nominal": "> 500 Ohms",
+                    "diagnostic_threshold": "< 5 Ohms",
+                    "rationale": "Checks for direct short across faulty rail.",
+                    "priority": "Pre-Power Check"
+                },
+                "diagnostic_certainty": 0.35,
+                "uncertainty_factors": ["Missing visual anomalies or unmapped peripheral bus devices."]
+            }
+
+        ranked_suspects = []
         for comp in troubled:
             name = comp.get("name", "Unknown")
             status = comp.get("status", "Warning")
             conf = comp.get("confidence", 70)
             imp = comp.get("importance", "Medium")
 
+            # Grounded heuristic priority score
             weight = 4.0 if imp == "Critical" else (2.5 if imp == "High" else 1.0)
             if status in ("Critical", "Fault"):
-                weight *= 2.0
+                weight *= 1.8
 
-            causality_prob = min(0.96, round((weight * 12.0 + (100 - conf) * 0.4) / 100.0, 2))
-            uncertainty = round(1.0 - causality_prob, 2)
+            raw_score = min(0.92, round((weight * 10.0 + (conf * 0.4)) / 100.0, 2))
+            uncertainty = round(1.0 - raw_score, 2)
+
+            evidence_items = [
+                f"Visual status: '{status}' ({conf}% detection confidence)",
+                f"Subsystem: {comp.get('subsystem', 'General')}",
+                f"Telemetry provenance: {provenance_source}"
+            ]
+            if faulty_rails:
+                evidence_items.append(f"Associated rail: {faulty_rails[0].get('net_name')} = {faulty_rails[0].get('measured_value')}V ({faulty_rails[0].get('status')})")
 
             ranked_suspects.append({
                 "component_name": name,
                 "subsystem": comp.get("subsystem", "General"),
                 "status": status,
-                "causality_probability": causality_prob,
+                "causality_probability": raw_score,
+                "heuristic_priority_score": raw_score,
                 "uncertainty_margin": uncertainty,
-                "evidence_summary": f"Status '{status}' ({conf}% visual confidence). Subsystem: {comp.get('subsystem', 'General')}."
+                "evidence_provenance": evidence_items,
+                "evidence_summary": "; ".join(evidence_items)
             })
 
-        ranked_suspects.sort(key=lambda x: x["causality_probability"], reverse=True)
+        ranked_suspects.sort(key=lambda x: x["heuristic_priority_score"], reverse=True)
         primary = ranked_suspects[0]["component_name"]
-        primary_prob = ranked_suspects[0]["causality_probability"]
+        primary_score = ranked_suspects[0]["heuristic_priority_score"]
 
-        # Cascading failure risk analysis (Pydantic model compliant)
+        # Cascading failure risk analysis
         cascading_risks = []
         for suspect in ranked_suspects[:2]:
             s_name = suspect["component_name"]
@@ -170,20 +264,22 @@ class FaultLocalizationEngine:
         }
 
         return {
+            "diagnostic_status": STATUS_FAULT_ISOLATED,
             "primary_suspect": primary,
             "primary_root_cause": {
                 "suspected_component": primary,
-                "confidence_score": primary_prob,
+                "confidence_score": primary_score,
+                "confidence_level": "HIGH_CONFIDENCE" if primary_score >= 0.75 else "MEDIUM_CONFIDENCE",
                 "evidence_summary": ranked_suspects[0]["evidence_summary"]
             },
             "root_cause_ranking": ranked_suspects,
             "cascading_risks": cascading_risks,
             "next_best_measurement": nmim_full,
             "next_most_informative_measurement": nmim_pydantic,
-            "diagnostic_certainty": primary_prob,
+            "diagnostic_certainty": primary_score,
             "uncertainty_factors": [
-                "In-circuit parallel passive components may mask true semiconductor junction impedance.",
-                "Thermal anomalies may indicate downstream bus shorts rather than component self-destruction."
+                "Parallel circuit paths on PCB ground plane can mask true semiconductor junction impedance.",
+                "Multimeter needle probe contact resistance (~0.05 Ohm) must be factored in milliohm checks."
             ]
         }
 
@@ -203,7 +299,7 @@ class FaultLocalizationEngine:
                 "expected_nominal": "> 500 Ohms (Unpowered DC cold resistance)",
                 "fault_indicator": "< 5 Ohms indicates dead short to ground (shorted ceramic capacitor or punctured regulator pass transistor).",
                 "instrument_mode": "Resistance / Low-Ohms (DMM)",
-                "rationale": "Differentiates internal silicon pass-element short from external decoupling capacitor breakdown without applying destructive power."
+                "rationale": "SAFETY MANDATE: Probing cold resistance prevents applying destructive DC voltage to shorted logic rails."
             }
         elif "CAPACITOR" in s_upper:
             return {

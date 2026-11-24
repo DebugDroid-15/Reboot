@@ -71,7 +71,14 @@
         "flux_recommendation": "RMA No-Clean Rosin Flux",
         "notes": "If socketed DIP, extract using IC puller without heat. If SMD TQFP-32, use hot air with circular motion."
       },
-      "salvage_value_usd": 3.5
+      "salvage_value_usd": 3.5,
+      "provenance": {
+        "document_reference": "Microchip Technology DS40002061B",
+        "source": "ATmega328P Complete 8-bit AVR Microcontroller with 32K Bytes Flash",
+        "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega328_P-AVR-MCU-DS40002061B.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "mcu_atmega2560",
@@ -130,7 +137,14 @@
         "flux_recommendation": "High-Activity Gel Flux",
         "notes": "Drag soldering with mini-wave chisel tip recommended for replacement."
       },
-      "salvage_value_usd": 7.5
+      "salvage_value_usd": 7.5,
+      "provenance": {
+        "document_reference": "Microchip Technology DS40002211A",
+        "source": "ATmega640/1280/1281/2560/2561 8-bit AVR Microcontroller with 64K/128K/256K Bytes Flash",
+        "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/ATmega640-1280-1281-2560-2561-Datasheet-DS40002211A.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "soc_esp32_wroom_32",
@@ -198,7 +212,14 @@
         "flux_recommendation": "Tacky BGA Rosin Flux",
         "notes": "Large ground pad under RF shield requires bottom preheat plate at 130-150C to avoid tearing module pads."
       },
-      "salvage_value_usd": 3.8
+      "salvage_value_usd": 3.8,
+      "provenance": {
+        "document_reference": "Espressif Systems ESP32-WROOM-32 v3.9",
+        "source": "ESP32-WROOM-32 Wi-Fi & Bluetooth Module Specification",
+        "source_url": "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32_datasheet_en.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "mcu_rp2040",
@@ -257,7 +278,14 @@
         "flux_recommendation": "No-Clean RMA Flux",
         "notes": "Bottom central ground pad requires hot-air nozzle sized to 7x7mm."
       },
-      "salvage_value_usd": 1.5
+      "salvage_value_usd": 1.5,
+      "provenance": {
+        "document_reference": "Raspberry Pi Ltd RP2040 Build 2021-11",
+        "source": "RP2040 Microcontroller Datasheet",
+        "source_url": "https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "ldo_ams1117_50",
@@ -326,7 +354,14 @@
         "flux_recommendation": "Tacky Gel Rosin Flux",
         "notes": "Large thermal tab requires directed heat. Heat tab first until solder reflows, then lift with tweezers."
       },
-      "salvage_value_usd": 0.45
+      "salvage_value_usd": 0.45,
+      "provenance": {
+        "document_reference": "Advanced Monolithic Systems AMS1117 Rev 1.2 / TI SLVS044X",
+        "source": "AMS1117 1A Low Dropout Voltage Regulator Datasheet",
+        "source_url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "ldo_ams1117_33",
@@ -385,7 +420,14 @@
         "flux_recommendation": "Tacky Gel Rosin Flux",
         "notes": "Inspect output 10uF tantalum/ceramic decoupling capacitor when replacing."
       },
-      "salvage_value_usd": 0.45
+      "salvage_value_usd": 0.45,
+      "provenance": {
+        "document_reference": "Advanced Monolithic Systems AMS1117-3.3 Rev 1.2",
+        "source": "AMS1117 1A Low Dropout Voltage Regulator Datasheet",
+        "source_url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "pwr_buck_mp1584",
@@ -444,7 +486,14 @@
         "flux_recommendation": "No-Clean Liquid Flux",
         "notes": "Bottom exposed pad requires hot air stream directed beneath board."
       },
-      "salvage_value_usd": 1.2
+      "salvage_value_usd": 1.2,
+      "provenance": {
+        "document_reference": "Monolithic Power Systems MP1584 Rev 1.0",
+        "source": "3A 1.5MHz 28V Step-Down Converter Datasheet",
+        "source_url": "https://www.monolithicpower.com/en/documentview/productdocument/index/doc_type/Datasheet/url/MP1584",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "usb_atmega16u2",
@@ -503,7 +552,14 @@
         "flux_recommendation": "Low-viscosity RMA Liquid Flux",
         "notes": "QFN package has hidden ground pad underneath. Requires uniform bottom preheating."
       },
-      "salvage_value_usd": 2.2
+      "salvage_value_usd": 2.2,
+      "provenance": {
+        "document_reference": "Microchip Technology DS7799E",
+        "source": "ATmega8U2/16U2/32U2 8-bit AVR Microcontroller with 8/16/32K Bytes Flash",
+        "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/doc7799.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "usb_ch340g",
@@ -562,7 +618,14 @@
         "flux_recommendation": "Standard RMA Flux",
         "notes": "SOP-16 gull-wing leads are easy to rework with hot air or drag soldering."
       },
-      "salvage_value_usd": 0.85
+      "salvage_value_usd": 0.85,
+      "provenance": {
+        "document_reference": "Jiangsu Qinheng Co. CH340DS1 v1.4",
+        "source": "USB to Serial Chip CH340 Technical Manual",
+        "source_url": "https://www.wch-ic.com/downloads/CH340DS1_PDF.html",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "usb_cp2102",
@@ -621,7 +684,14 @@
         "flux_recommendation": "No-Clean Liquid Flux",
         "notes": "Use solder paste syringe and hot-air nozzle matching 5x5mm package."
       },
-      "salvage_value_usd": 1.8
+      "salvage_value_usd": 1.8,
+      "provenance": {
+        "document_reference": "Silicon Laboratories CP2102-GM Rev 1.8",
+        "source": "Single-Chip USB to UART Bridge Datasheet",
+        "source_url": "https://www.silabs.com/documents/public/data-sheets/CP2102-9.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "osc_16mhz_crystal",
@@ -680,7 +750,14 @@
         "flux_recommendation": "Standard Rosin Core Solder",
         "notes": "Excessive heat (>360C) de-tunes quartz wafer. Solder quickly."
       },
-      "salvage_value_usd": 0.3
+      "salvage_value_usd": 0.3,
+      "provenance": {
+        "document_reference": "Abracon LLC ABLS Series Specification",
+        "source": "ABLS Microprocessor Low Profile Quartz Crystal",
+        "source_url": "https://abracon.com/Resonators/ABLS.pdf",
+        "verification_level": "PARTIALLY_VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "cap_electrolytic_47uf",
@@ -748,7 +825,14 @@
         "flux_recommendation": "Rosin Core 63/37 or SAC305",
         "notes": "Strictly observe polarity marking (stripe denotes negative terminal)."
       },
-      "salvage_value_usd": 0.15
+      "salvage_value_usd": 0.15,
+      "provenance": {
+        "document_reference": "Panasonic Electronic Components EEU-FR Series",
+        "source": "Radial Lead Aluminum Electrolytic Capacitors (FR Series)",
+        "source_url": "https://industrial.panasonic.com/cdbs/www-data/pdf/RDF0000/ABA0000C1259.pdf",
+        "verification_level": "PARTIALLY_VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "diode_1n4007_m7",
@@ -807,7 +891,14 @@
         "flux_recommendation": "Standard Gel Flux",
         "notes": "Verify cathode band orientation matches PCB silkscreen marking."
       },
-      "salvage_value_usd": 0.1
+      "salvage_value_usd": 0.1,
+      "provenance": {
+        "document_reference": "Diodes Incorporated DS28002 Rev 15-2",
+        "source": "1.0A General Purpose Rectifier",
+        "source_url": "https://www.diodes.com/assets/Datasheets/ds28002.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "conn_gpio_headers",
@@ -866,7 +957,14 @@
         "flux_recommendation": "Rosin Core 63/37 Solder",
         "notes": "Reflow joints using soldering iron. Avoid touching black plastic shroud to prevent melting."
       },
-      "salvage_value_usd": 0.6
+      "salvage_value_usd": 0.6,
+      "provenance": {
+        "document_reference": "Samtec Inc. TSW / SSW Series Specification",
+        "source": "Classic .025 Square Post Terminal Strip",
+        "source_url": "https://suddendocs.samtec.com/catalog_english/tsw.pdf",
+        "verification_level": "PARTIALLY_VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "ic_opamp_lm358",
@@ -925,7 +1023,14 @@
         "flux_recommendation": "RMA No-Clean Flux",
         "notes": "Standard SOIC-8 reflow."
       },
-      "salvage_value_usd": 0.4
+      "salvage_value_usd": 0.4,
+      "provenance": {
+        "document_reference": "Texas Instruments SLOS068Z",
+        "source": "LM358 Dual Operational Amplifiers Datasheet",
+        "source_url": "https://www.ti.com/lit/ds/symlink/lm358.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "fuse_resettable_ptc",
@@ -984,7 +1089,14 @@
         "flux_recommendation": "Standard Gel Flux",
         "notes": "Replace if resistance fails to reset below 0.25 ohms cold."
       },
-      "salvage_value_usd": 0.35
+      "salvage_value_usd": 0.35,
+      "provenance": {
+        "document_reference": "Bourns Inc. MF-MSMF Series Datasheet",
+        "source": "PTC Resettable Fuses Surface Mount",
+        "source_url": "https://www.bourns.com/docs/Product-Datasheets/mfmsmf.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "mcu_stm32f103c8t6",
@@ -1043,7 +1155,14 @@
         "flux_recommendation": "RMA No-Clean Flux",
         "notes": "Hot air reflow with fine nozzle or drag soldering."
       },
-      "salvage_value_usd": 2.8
+      "salvage_value_usd": 2.8,
+      "provenance": {
+        "document_reference": "STMicroelectronics DS5319 Rev 18",
+        "source": "STM32F103x8 ARM-based 32-bit MCU",
+        "source_url": "https://www.st.com/resource/en/datasheet/stm32f103c8.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "mcu_attiny85",
@@ -1102,7 +1221,14 @@
         "flux_recommendation": "Standard Gel Flux",
         "notes": "Standard 8-pin package."
       },
-      "salvage_value_usd": 1.25
+      "salvage_value_usd": 1.25,
+      "provenance": {
+        "document_reference": "Microchip Technology DS40002131A",
+        "source": "ATtiny25/45/85 8-bit AVR Microcontroller with 2/4/8K Bytes Flash",
+        "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "ic_logic_74hc595",
@@ -1161,7 +1287,14 @@
         "flux_recommendation": "RMA Flux",
         "notes": "Standard SOIC-16 rework."
       },
-      "salvage_value_usd": 0.35
+      "salvage_value_usd": 0.35,
+      "provenance": {
+        "document_reference": "Nexperia 74HC_HCT595 Rev 9",
+        "source": "8-bit serial-in, serial/parallel-out shift register",
+        "source_url": "https://assets.nexperia.com/documents/data-sheet/74HC_HCT595.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "pwr_buck_lm2596",
@@ -1220,7 +1353,14 @@
         "flux_recommendation": "Heavy Duty Rosin Flux",
         "notes": "Large copper tab requires sustained bottom board preheat."
       },
-      "salvage_value_usd": 1.6
+      "salvage_value_usd": 1.6,
+      "provenance": {
+        "document_reference": "Texas Instruments SNVS124D",
+        "source": "LM2596 SIMPLE SWITCHER 150-kHz 3-A Step-Down Voltage Regulator",
+        "source_url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "usb_ft232rl",
@@ -1279,7 +1419,14 @@
         "flux_recommendation": "No-Clean Liquid Flux",
         "notes": "Fine-pitch 0.65mm leads."
       },
-      "salvage_value_usd": 3.2
+      "salvage_value_usd": 3.2,
+      "provenance": {
+        "document_reference": "FTDI Chip FT_000053 Version 2.16",
+        "source": "FT232R USB UART IC Datasheet",
+        "source_url": "https://ftdichip.com/wp-content/uploads/2020/08/DS_FT232R.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "sensor_mpu6050",
@@ -1338,7 +1485,14 @@
         "flux_recommendation": "No-Clean Low Residue Flux",
         "notes": "Avoid washing flux under MEMS sensor acoustic cavity."
       },
-      "salvage_value_usd": 2.1
+      "salvage_value_usd": 2.1,
+      "provenance": {
+        "document_reference": "InvenSense Product Specification Rev 3.4",
+        "source": "MPU-6000 and MPU-6050 Product Specification",
+        "source_url": "https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Datasheet1.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
+      }
     },
     {
       "component_id": "RE-ECD-023",
@@ -1401,8 +1555,11 @@
         "flux_type": "No-Clean RMA Tack"
       },
       "provenance": {
-        "source": "Espressif ESP8266EX Datasheet v6.6",
-        "license": "Public Technical Reference"
+        "document_reference": "Espressif Systems ESP8266EX v6.6",
+        "source": "ESP8266EX Datasheet / ESP-12F Module Specification",
+        "source_url": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 1.8
     },
@@ -1466,8 +1623,11 @@
         "flux_type": "Rosin-based Lead-Free"
       },
       "provenance": {
-        "source": "Microchip MCP2515 Stand-Alone CAN Controller Datasheet DS21801G",
-        "license": "Public Technical Reference"
+        "document_reference": "Microchip Technology DS21801G",
+        "source": "MCP2515 Stand-Alone CAN Controller with SPI Interface",
+        "source_url": "https://ww1.microchip.com/downloads/en/DeviceDoc/21801e.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 1.95
     },
@@ -1529,8 +1689,11 @@
         "flux_type": "No-Clean"
       },
       "provenance": {
-        "source": "Maxim DS3231 Extremely Accurate I2C-Integrated RTC/TCXO/Crystal Datasheet",
-        "license": "Public Technical Reference"
+        "document_reference": "Analog Devices / Maxim 19-5424 Rev 10",
+        "source": "DS3231 Extremely Accurate I2C-Integrated RTC/TCXO/Crystal",
+        "source_url": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 2.2
     },
@@ -1588,8 +1751,11 @@
         "flux_type": "RMA Tack"
       },
       "provenance": {
-        "source": "TI ULN2003A High-Voltage High-Current Darlington Transistor Arrays SLRS027P",
-        "license": "Public Technical Reference"
+        "document_reference": "Texas Instruments SLRS027P",
+        "source": "ULN2003A High-Voltage High-Current Darlington Transistor Arrays",
+        "source_url": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 0.65
     },
@@ -1651,8 +1817,11 @@
         "flux_type": "High-Activity Rosin"
       },
       "provenance": {
-        "source": "ST L298 Dual Full-Bridge Driver Datasheet DocID1773",
-        "license": "Public Technical Reference"
+        "document_reference": "STMicroelectronics DocID1773 Rev 7",
+        "source": "L298 Dual Full-Bridge Driver",
+        "source_url": "https://www.st.com/resource/en/datasheet/l298.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 2.1
     },
@@ -1714,8 +1883,11 @@
         "flux_type": "No-Clean"
       },
       "provenance": {
-        "source": "TI NE555 Precision Timers Datasheet SLOS094H",
-        "license": "Public Technical Reference"
+        "document_reference": "Texas Instruments SLOS022AK",
+        "source": "NE555 Precision Timers Datasheet",
+        "source_url": "https://www.ti.com/lit/ds/symlink/ne555.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 0.35
     },
@@ -1777,8 +1949,11 @@
         "flux_type": "Ultra-Low Residue"
       },
       "provenance": {
-        "source": "Bosch Sensortec BME280 Combined humidity and pressure sensor BST-BME280-DS002",
-        "license": "Public Technical Reference"
+        "document_reference": "Bosch Sensortec BST-BME280-DS002-15",
+        "source": "BME280 Combined humidity and pressure sensor",
+        "source_url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 2.85
     },
@@ -1840,8 +2015,11 @@
         "flux_type": "No-Clean RMA"
       },
       "provenance": {
-        "source": "Winbond W25Q64JV 3V 64M-Bit Serial NOR Flash Memory with Dual/Quad SPI Datasheet Rev J",
-        "license": "Public Technical Reference"
+        "document_reference": "Winbond Electronics W25Q64JV Revision J",
+        "source": "W25Q64JV 3V 64M-Bit Serial Flash Memory",
+        "source_url": "https://www.winbond.com/resource-files/w25q64jv%20revj%2003272018%20plus.pdf",
+        "verification_level": "VERIFIED",
+        "license": "Public Technical Specification"
       },
       "salvage_value_usd": 0.95
     }

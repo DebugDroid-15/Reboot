@@ -1,9 +1,9 @@
 # PROJECT SUMMARY: RE:BOOT
 ## Universal Component-Aware Electronics Resurrection Platform
 
-**Current Status:** Phase 7 Completed & Validated  
-**Baseline Git Commit:** `64c4163` $\rightarrow$ Phase 7  
-**Core Mission:** Autonomous AI-powered diagnostic and resurrection framework for post-consumer and obsolete electronic devices ("PCBs as Electronic Patients").
+**Current Status:** Phase 8 Completed & Verified  
+**Baseline Git Commit:** `61d8ef7` $\rightarrow$ Phase 8  
+**Core Mission:** Autonomous AI-powered diagnostic, safety-hardened triage and resurrection framework for post-consumer and obsolete electronic devices ("PCBs as Electronic Patients").
 
 ---
 
@@ -22,18 +22,19 @@ reboot/
 │   ├── api/analysis.py           # Primary scan, HIL telemetry, datasheet lookup, ports & verify endpoints
 │   ├── hardware/                 # HIL Diagnostic Engine, Multimeter Bridge & Serial Telemetry Bridge
 │   ├── schemas/models.py         # Pydantic schemas for ElectronicPatient, Datasheets, CascadingRisk & Certificates
-│   ├── multi_board_evaluator.py  # Phase 7 multi-board real-world validation benchmark
+│   ├── multi_board_evaluator.py  # Phase 8 multi-board monotonic benchmark & negative safety suite
+│   ├── tests/                    # Phase 8 automated test suite (test_phase8_validation.py)
 │   └── vision/                   # PCBSegmenter (contour isolation & perspective warping)
 ├── ai_engine/                    # Deep Learning & Multi-Stage Diagnostic Pipeline
 │   ├── vision/                   # PCBDetector (YOLOv8 + MultiStageIdentifier + PCBMarkingAnalyzer)
 │   │   └── pcb_profiles/         # Reference profiles (Arduino Uno, Mega, ESP32, Raspberry Pi Pico)
 │   ├── datasheet/                # IntelligentDatasheetEngine (JEDEC specs, pinouts, absolute max)
 │   ├── circuit/                  # CircuitUnderstandingEngine (Topology hypotheses & Ref-Des OCR)
-│   ├── health_engine/            # HealthAnalyzer & ResurrectionAssessor (Post-repair certification & ELI)
-│   ├── diagnosis/                # FaultLocalizationEngine & MultiModalFaultEngine (Cascading failure triage)
-│   ├── digital_twin/             # ComponentDatabase (RE-ECD 30 records) & StructuralIntelligence
-│   └── recommendation/           # IntelligentRepairAssistant (Pinout compatibility matrix & tools)
-├── data/                         # RE-ECD dataset (reboot_component_dataset.json) & manager
+│   ├── health_engine/            # HealthAnalyzer & ResurrectionAssessor (Evidence-based certification & ELI)
+│   ├── diagnosis/                # FaultLocalizationEngine & MultiModalFaultEngine (Ambiguity & cascading triage)
+│   ├── digital_twin/             # ComponentDatabase (RE-ECD 30 verified records) & StructuralIntelligence
+│   └── recommendation/           # IntelligentRepairAssistant (Pinout compatibility matrix & safety rules)
+├── data/                         # RE-ECD dataset (reboot_component_dataset.json) with verified provenance
 └── models/                       # YOLOv8 weights (models/pcb_detection/best.pt)
 ```
 
@@ -46,8 +47,9 @@ reboot/
 - **RapidOCR Neural Scene Text**: Native ONNX-runtime neural OCR extracting full-board silkscreen labels (`3V3`, `5V`, `VIN`, `GND`, `RST`, `TX1`, `SDA`, `SCL`) and IC package laser etchings without requiring host Tesseract binaries.
 - **Strict Classification Tiers**: Distinguishes **Identified** (verified MPN), **Classified** (validated packaging geometry), **Detected** (raw optical bounding box), and **Electrically Verified** (probe confirmed).
 
-### B. Intelligent Datasheet Engine (Phase 6)
+### B. Intelligent Datasheet Engine (Phase 6, Phase 8)
 - Automated semiconductor specification retrieval for identified components across 30 RE-ECD verified records.
+- All 30 records enriched with manufacturer document references, official PDF links, and verification levels (`VERIFIED` vs `PARTIALLY_VERIFIED`).
 - Ingests manufacturer provenance, package types, pin configurations, operating voltages/currents, absolute maximum ratings, failure modes, and safe hot-air rework parameters.
 - Exposed via `/api/analysis/datasheet/{part_number}` and interactive frontend modal cards.
 
@@ -56,27 +58,31 @@ reboot/
 - Formulates confidence-rated topology hypotheses (e.g. LDO + Decoupling pair, Crystal + MCU oscillator loop).
 - Prominently enforces the mandatory electrical rule: *Never claim physical continuity based solely on visual proximity without multimeter confirmation.*
 
-### D. Advanced Cascading Fault Localization & NMIM (Phase 7)
+### D. Advanced Cascading Fault Localization & Ambiguity Handling (Phase 7, Phase 8)
 - Mitigates catastrophic failure propagation (e.g. LDO pass-element short exposing 5V CMOS microcontrollers to 12V barrel voltage).
+- Explicitly handles ambiguous or multi-rail droops by returning `STATUS_AMBIGUOUS_SYMPTOMS` or `STATUS_INSUFFICIENT_EVIDENCE` instead of forcing false root causes.
 - Formulates the **Next Most Informative Measurement (NMIM)** prescribing exact test probe points, instrument mode, and expected cold impedances prior to energizing.
-- Computes root-cause ranking with explicit uncertainty factors.
+- Computes heuristic priority scores (0.0 to 1.0) with explicit uncertainty margins.
 
-### E. Real Hardware Integration & Serial Telemetry Bridge (Phase 7)
+### E. Grounded HIL Serial Telemetry Bridge (Phase 7, Phase 8)
 - Physical USB-Serial COM lifecycle handling via `hardware/serial_telemetry_bridge.py`.
-- Automated voltage sampling, ground return continuity testing, and I2C peripheral discovery (mapping addresses 0x08-0x77 to actual chips).
-- Instrument calibration metadata (12-bit ADC, 3.300V reference, voltage divider ratios, ISO/IEC 17025 standard).
-- Unambiguous data provenance: `PHYSICAL_USB_SERIAL` vs `MANUAL_BENCH_DMM` vs `SIMULATED_ESP32_PROBE`.
+- Strict packet framing validation: rejects truncated, corrupt, or stale JSON telemetry ($>5.0\text{s}$).
+- Removed all unsupported claims of ISO/IEC 17025 certification; transparently labeled as uncertified nominal bench standard.
+- Unambiguous data provenance: `PHYSICAL_MEASUREMENT`, `MANUAL_MEASUREMENT`, `SIMULATED_MEASUREMENT`, and `PROFILE_ESTIMATE`.
+- Accompanied by physical bring-up guide: `HARDWARE_VALIDATION_CHECKLIST.md`.
 
-### F. Intelligent Repair Assistant & Rework Protocols (Phase 7)
-- Certified drop-in replacement matrix cross-referencing package footprints, pinouts, and current ratings.
-- Package-specific repair difficulty categorization (Novice, Intermediate, Advanced SMD rework).
-- Prescribes specialized equipment (hot-air stations, thermal profiles, flux grades, needle probes).
-- Pre-surgery isolation rules preventing downstream silicon destruction.
+### F. Component Repair & Grounded Compatibility Engine (Phase 7, Phase 8)
+- Reclassified component alternatives into `DROP_IN_VERIFIED` (e.g. TLV1117-33) vs `CONDITIONAL_ALTERNATIVE` (e.g. LM1117-5.0, TSR 1-2450, ATmega88PA).
+- Explicitly documents capacitor ESR stability requirements (tantalum/electrolytic vs ceramic oscillation risk), switching ripple caveats, avrdude device signature differences, and thermal derating.
+- Pre-surgery isolation rules preventing downstream silicon destruction; strict pre-power lockout if cold resistance is $<100\,\Omega$.
 
-### G. Post-Repair Verification & Resurrection Certification (Phase 7)
-- Zero-fabrication electrical validation enforcing strict JEDEC rail tolerances.
-- Quantifies Electronic Life Index (ELI) recovery delta (+45% to +48% gain upon successful rework).
-- Generates official tamper-evident **RE:BOOT Resurrection Certificates** with quantified e-waste diverted, carbon emissions saved, and salvage valuation.
+### G. Evidence-Based Resurrection Certification (Phase 7, Phase 8)
+- Replaces generic certification with strict evidence levels:
+  `NOT_TESTED`, `SIMULATED`, `MANUAL_VERIFICATION_REQUIRED`, `FAILED_SAFETY_CHECK`, `FUNCTIONALLY_VERIFIED`, and `PHYSICALLY_VERIFIED`.
+- Simulated telemetry is strictly barred from receiving physical certification.
+- Transparent ELI formula based on weighted vital scores.
+- Environmental and economic impact metrics are explicitly labeled as estimates with documented calculation assumptions.
+- Validated via `VALIDATION_MATRIX.md` and automated test suite (`backend/tests/test_phase8_validation.py`).
 - Prescribes non-destructive step-by-step bench probe verification procedures.
 
 ### E. RE-ECD (RE:BOOT Electronics Component Dataset) Evolution (Phase 2, Phase 5, Phase 6)
