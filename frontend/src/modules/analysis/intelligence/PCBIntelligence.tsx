@@ -38,28 +38,62 @@ export default function PCBIntelligence() {
                 </div>
 
                 <div className="flex flex-col gap-3 overflow-y-auto max-h-[400px] pr-2 custom-scrollbar">
-                    {data.components.map((comp, idx) => (
-                        <div key={idx} className="bg-black/50 border border-gray-800 p-3 rounded font-mono text-sm">
-                            <div className="flex justify-between items-center mb-2 border-b border-gray-800 pb-1">
-                                <span className="text-white font-bold">{comp.name}</span>
-                                <span className="text-primary text-xs">Conf: {comp.confidence}%</span>
+                    {data.components.map((comp, idx) => {
+                        const tier = comp.intelligence_tier || 'Identified';
+                        const tierStyle = tier === 'Identified' 
+                            ? 'bg-cyan-950/60 text-cyan-400 border-cyan-500/30' 
+                            : tier === 'Classified' 
+                            ? 'bg-amber-950/60 text-amber-400 border-amber-500/30' 
+                            : 'bg-slate-800/80 text-slate-400 border-slate-700';
+
+                        return (
+                            <div key={idx} className="bg-black/50 border border-gray-800 p-3 rounded font-mono text-sm hover:border-gray-700 transition-colors">
+                                <div className="flex justify-between items-center mb-1.5 border-b border-gray-800 pb-1.5">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-white font-bold">{comp.name}</span>
+                                        {comp.reference_designator && (
+                                            <span className="text-[10px] bg-gray-800 px-1 py-0.5 rounded text-gray-400">
+                                                {comp.reference_designator}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <span className="text-primary text-xs">Conf: {comp.confidence}%</span>
+                                </div>
+                                
+                                <div className="flex items-center gap-1.5 mb-2">
+                                    <span className={`text-[10px] px-1.5 py-0.5 rounded border uppercase tracking-wider font-semibold ${tierStyle}`}>
+                                        {tier}
+                                    </span>
+                                    {comp.package_type && (
+                                        <span className="text-[10px] text-gray-400 bg-gray-900 border border-gray-800 px-1.5 py-0.5 rounded">
+                                            {comp.package_type}
+                                        </span>
+                                    )}
+                                </div>
+
+                                <div className="flex justify-between text-xs mb-1">
+                                    <span className="text-gray-500">Role:</span>
+                                    <span className="text-gray-300 truncate max-w-[200px]" title={comp.role}>{comp.role}</span>
+                                </div>
+                                <div className="flex justify-between text-xs mb-1">
+                                    <span className="text-gray-500">Subsystem:</span>
+                                    <span className="text-gray-300">{comp.subsystem || 'Unknown'}</span>
+                                </div>
+                                {comp.evidence_source && (
+                                    <div className="flex justify-between text-[11px] mb-1">
+                                        <span className="text-gray-500">Evidence:</span>
+                                        <span className="text-gray-400 truncate max-w-[190px]" title={comp.evidence_source}>{comp.evidence_source}</span>
+                                    </div>
+                                )}
+                                <div className="flex justify-between text-xs">
+                                    <span className="text-gray-500">Status:</span>
+                                    <span className={`${comp.status === 'Healthy' ? 'text-success' : comp.status === 'Warning' ? 'text-warning' : 'text-critical'}`}>
+                                        {comp.status}
+                                    </span>
+                                </div>
                             </div>
-                            <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-500">Role:</span>
-                                <span className="text-gray-300">{comp.role}</span>
-                            </div>
-                            <div className="flex justify-between text-xs mb-1">
-                                <span className="text-gray-500">Subsystem:</span>
-                                <span className="text-gray-300">{comp.subsystem || 'Unknown'}</span>
-                            </div>
-                            <div className="flex justify-between text-xs">
-                                <span className="text-gray-500">Status:</span>
-                                <span className={`${comp.status === 'Healthy' ? 'text-success' : comp.status === 'Warning' ? 'text-warning' : 'text-critical'}`}>
-                                    {comp.status}
-                                </span>
-                            </div>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
             </div>
         </motion.div>

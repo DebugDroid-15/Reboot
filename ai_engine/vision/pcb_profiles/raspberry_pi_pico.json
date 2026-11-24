@@ -1,0 +1,60 @@
+{
+    "board_id": "raspberry_pi_pico",
+    "name": "Raspberry Pi Pico RP2040",
+    "components": [
+        {
+            "name": "RP2040",
+            "type": "MCU",
+            "role": "Dual-Core ARM Cortex-M0+ Processing Unit",
+            "subsystem": "Processing Subsystem",
+            "region": [0.42, 0.45, 0.58, 0.62],
+            "importance": "Critical",
+            "confidence_boost": 1.2
+        },
+        {
+            "name": "W25Q16JV",
+            "type": "SPI Flash",
+            "role": "16MB High-Speed External Flash Memory",
+            "subsystem": "Processing Subsystem",
+            "region": [0.36, 0.35, 0.44, 0.46],
+            "importance": "High",
+            "confidence_boost": 1.1
+        },
+        {
+            "name": "RT6150B-33",
+            "type": "Regulator",
+            "role": "Buck-Boost Power Regulator (1.8V - 5.5V input to 3.3V out)",
+            "subsystem": "Power Subsystem",
+            "region": [0.22, 0.40, 0.32, 0.52],
+            "importance": "Critical",
+            "confidence_boost": 1.1
+        },
+        {
+            "name": "12MHz Crystal",
+            "type": "Oscillator",
+            "role": "System Reference Clock Oscillator",
+            "subsystem": "Processing Subsystem",
+            "region": [0.52, 0.38, 0.60, 0.48],
+            "importance": "High",
+            "confidence_boost": 1.05
+        },
+        {
+            "name": "Micro-USB B Port",
+            "type": "Connector",
+            "role": "USB 1.1 Host/Device Interface & 5V VBUS Power In",
+            "subsystem": "Communication Subsystem",
+            "region": [0.02, 0.40, 0.18, 0.60],
+            "importance": "Medium",
+            "confidence_boost": 1.0
+        },
+        {
+            "name": "40-Pin Castellated Edge Header",
+            "type": "Header",
+            "role": "Castellated Through-Hole GPIO & Power Bus",
+            "subsystem": "Input/Output Subsystem",
+            "region": [0.05, 0.05, 0.95, 0.95],
+            "importance": "Medium",
+            "confidence_boost": 1.0
+        }
+    ]
+}

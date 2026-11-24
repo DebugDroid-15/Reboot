@@ -10,6 +10,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../'
 from backend.vision.pcb_segmenter import PCBSegmenter
 from ai_engine.vision.component_validator import ComponentValidator
 from ai_engine.digital_twin.component_database import get_component_info
+from ai_engine.vision.multi_stage_identifier import MultiStageComponentIdentifier
 
 class PCBDetector:
     def __init__(self, model_path: str = "models/pcb_detection/best.pt"):
@@ -43,6 +44,7 @@ class PCBDetector:
         self.vision_mode = "YOLO" if self.model_available else "DEMO"
         self.segmenter = PCBSegmenter()
         self.validator = ComponentValidator()
+        self.identifier = MultiStageComponentIdentifier()
         self.conf_threshold = 0.40  # Balanced threshold with validator score multiplication
 
     def load_profile(self, board_type: str):
@@ -127,7 +129,31 @@ class PCBDetector:
 
         # STEP 5: MAP DETECTIONS TO SPECIFIC PROFILE (IF KNOWN BOARD)
         detections = self._map_to_profile(raw_detections, profile, clean_pcb.shape[:2])
-        return self._render_visualization(detections, clean_pcb)
+
+        # STEP 6: MULTI-STAGE RE-ECD COMPONENT IDENTIFICATION (Profile-Independent + Profile Grounding)
+        enriched_detections = []
+        for det in detections:
+            raw_b = det.get("raw_box", (det["position"][0], det["position"][1], det["position"][0]+det["position"][2], det["position"][1]+det["position"][3]))
+            prof_cand = det.get("profile_candidate")
+            
+            stage_res = self.identifier.identify_component(
+                clean_pcb=clean_pcb,
+                raw_box=raw_b,
+                class_name=det.get("type", "IC").lower(),
+                visual_score=det.get("confidence", 80) / 100.0,
+                profile_candidate=prof_cand
+            )
+            
+            # Enrich detection metadata
+            det["intelligence_tier"] = stage_res["intelligence_tier"]
+            det["package_type"] = stage_res["package_type"]
+            det["evidence_source"] = stage_res["evidence_source"]
+            det["reference_designator"] = stage_res.get("reference_designator")
+            det["pin_count_estimate"] = stage_res.get("pin_count_estimate")
+            det["is_profile_independent"] = stage_res.get("is_profile_independent", True)
+            enriched_detections.append(det)
+
+        return self._render_visualization(enriched_detections, clean_pcb)
 
     def _map_to_profile(self, raw_detections, profile, img_shape):
         """Assign precise engineering identifiers, pin definitions & subsystem flags from profile."""
@@ -176,7 +202,8 @@ class PCBDetector:
                     "role": pc.get("role", catalog_info.get("description", pc["type"])),
                     "subsystem": pc.get("subsystem", catalog_info.get("subsystem", "Processing")),
                     "status": pc.get("health", det["status"]),
-                    "importance": pc.get("importance", catalog_info.get("importance", "High"))
+                    "importance": pc.get("importance", catalog_info.get("importance", "High")),
+                    "profile_candidate": pc
                 })
             matched.append(det)
             
@@ -195,7 +222,8 @@ class PCBDetector:
                     "position": [px1, py1, max(1, px2 - px1), max(1, py2 - py1)],
                     "raw_box": (px1, py1, px2, py2),
                     "subsystem": pc.get("subsystem", catalog_info.get("subsystem", "Processing")),
-                    "importance": pc.get("importance", catalog_info.get("importance", "High"))
+                    "importance": pc.get("importance", catalog_info.get("importance", "High")),
+                    "profile_candidate": pc
                 })
         return matched
 
@@ -235,6 +263,14 @@ class PCBDetector:
             conf = int(92 * comp.get("confidence_boost", 1.0))
             catalog_info = get_component_info(comp["name"], comp.get("type", ""))
             
+            stage_res = self.identifier.identify_component(
+                clean_pcb=img,
+                raw_box=(x1, y1, x2, y2),
+                class_name=comp.get("type", "IC").lower(),
+                visual_score=conf / 100.0,
+                profile_candidate=comp
+            )
+
             detections.append({
                 "name": comp["name"],
                 "type": comp["type"],
@@ -244,7 +280,13 @@ class PCBDetector:
                 "position": [x1, y1, max(1, x2 - x1), max(1, y2 - y1)],
                 "raw_box": (x1, y1, x2, y2),
                 "subsystem": comp.get("subsystem", catalog_info.get("subsystem", "Processing")),
-                "importance": comp.get("importance", catalog_info.get("importance", "High"))
+                "importance": comp.get("importance", catalog_info.get("importance", "High")),
+                "intelligence_tier": stage_res["intelligence_tier"],
+                "package_type": stage_res["package_type"],
+                "evidence_source": stage_res["evidence_source"],
+                "reference_designator": stage_res.get("reference_designator"),
+                "pin_count_estimate": stage_res.get("pin_count_estimate"),
+                "is_profile_independent": False
             })
         return self._render_visualization(detections, img)
 
@@ -276,15 +318,19 @@ class PCBDetector:
             cv2.line(annotated_img, (x2, y2), (x2 - corner_len, y2), (255, 255, 255), 2)
             cv2.line(annotated_img, (x2, y2), (x2, y2 - corner_len), (255, 255, 255), 2)
             
-            label_name = f"{det['name']}"
-            label_conf = f"Conf: {det['confidence']}% [{status}]"
+            tier = det.get("intelligence_tier", "Detected")
+            tier_prefix = "[ID]" if tier == "Identified" else ("[CLS]" if tier == "Classified" else "[DET]")
+            label_name = f"{tier_prefix} {det['name']}"
+            pkg = det.get("package_type", det["type"])
+            label_conf = f"{pkg[:12]} | Conf: {det['confidence']}% [{status}]"
             
             # Tag box layout
-            tag_w = max(130, len(label_name) * 8 + 10)
+            tag_w = max(145, len(label_name) * 8 + 15)
             tag_y1 = max(0, y1 - 32)
             cv2.rectangle(annotated_img, (x1, tag_y1), (x1 + tag_w, y1), (20, 24, 30), -1)
             cv2.rectangle(annotated_img, (x1, tag_y1), (x1 + tag_w, y1), color, 1)
             cv2.putText(annotated_img, label_name, (x1 + 4, tag_y1 + 14), cv2.FONT_HERSHEY_SIMPLEX, 0.38, (255, 255, 255), 1, cv2.LINE_AA)
+            cv2.putText(annotated_img, label_conf, (x1 + 4, tag_y1 + 27), cv2.FONT_HERSHEY_SIMPLEX, 0.30, color, 1, cv2.LINE_AA)
             cv2.putText(annotated_img, label_conf, (x1 + 4, tag_y1 + 27), cv2.FONT_HERSHEY_SIMPLEX, 0.32, color, 1, cv2.LINE_AA)
 
         if not detections:

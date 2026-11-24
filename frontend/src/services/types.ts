@@ -9,6 +9,11 @@ export interface ComponentData {
   importance?: string;
   intelligence_tier?: string;
   intelligence_desc?: string;
+  package_type?: string;
+  evidence_source?: string;
+  reference_designator?: string;
+  pin_count_estimate?: number;
+  is_profile_independent?: boolean;
 }
 
 export interface SubsystemData {

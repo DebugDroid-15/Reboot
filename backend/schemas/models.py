@@ -12,6 +12,11 @@ class ComponentData(BaseModel):
     importance: Optional[str] = None
     intelligence_tier: Optional[str] = "Identified"
     intelligence_desc: Optional[str] = None
+    package_type: Optional[str] = None
+    evidence_source: Optional[str] = None
+    reference_designator: Optional[str] = None
+    pin_count_estimate: Optional[int] = None
+    is_profile_independent: Optional[bool] = None
 
 class SubsystemData(BaseModel):
     name: str

@@ -1,7 +1,7 @@
 {
   "version": "1.2.0",
   "generated_at": "2026-11-24T09:15:00Z",
-  "total_records": 16,
+  "total_records": 22,
   "license": "Open Hardware Specification & Public JEDEC / Manufacturer Datasheet References",
   "components": [
     {
@@ -15,14 +15,23 @@
         "standard_name": "DIP-28 / TQFP-32",
         "mounting_type": "THT / SMD",
         "pin_count": 28,
-        "typical_dimensions_mm": [35.5, 7.6],
+        "typical_dimensions_mm": [
+          35.5,
+          7.6
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [1.8, 5.5],
+        "voltage_range_v": [
+          1.8,
+          5.5
+        ],
         "max_current_draw_ma": 50.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 4.0
       },
       "visual_features": {
@@ -35,26 +44,34 @@
         {
           "code": "FM-MCU-01",
           "description": "Overvoltage / Port Latch-Up",
-          "observable_symptoms": ["Thermal hotspot over silicon die", "Failure to enumerate on ISP programmer"],
+          "observable_symptoms": [
+            "Thermal hotspot over silicon die",
+            "Failure to enumerate on ISP programmer"
+          ],
           "electrical_verification": "Measure VCC (pin 7) to GND (pin 8). Check for low resistance (<20 ohms) indicating internal silicon junction short.",
           "severity": "Critical"
         },
         {
           "code": "FM-MCU-02",
           "description": "Missing 16MHz Clock Resonator Signal",
-          "observable_symptoms": ["MCU in permanent halt state; reset pin reads 5V but zero instruction execution"],
+          "observable_symptoms": [
+            "MCU in permanent halt state; reset pin reads 5V but zero instruction execution"
+          ],
           "electrical_verification": "Probe XTAL1 (pin 9) and XTAL2 (pin 10) with 10x oscilloscope probe for 16MHz sine wave (>1.5Vpp).",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 120,
         "max_dwell_time_seconds": 15,
         "flux_recommendation": "RMA No-Clean Rosin Flux",
         "notes": "If socketed DIP, extract using IC puller without heat. If SMD TQFP-32, use hot air with circular motion."
       },
-      "salvage_value_usd": 3.50
+      "salvage_value_usd": 3.5
     },
     {
       "component_id": "mcu_atmega2560",
@@ -67,14 +84,23 @@
         "standard_name": "TQFP-100",
         "mounting_type": "SMD",
         "pin_count": 100,
-        "typical_dimensions_mm": [14.0, 14.0],
+        "typical_dimensions_mm": [
+          14.0,
+          14.0
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [4.5, 5.5],
+        "voltage_range_v": [
+          4.5,
+          5.5
+        ],
         "max_current_draw_ma": 80.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 4.0
       },
       "visual_features": {
@@ -87,19 +113,24 @@
         {
           "code": "FM-MCU-03",
           "description": "Solder Bridging Across 0.5mm Fine-Pitch Pins",
-          "observable_symptoms": ["Bus conflicts, GPIO high-impedance drift"],
+          "observable_symptoms": [
+            "Bus conflicts, GPIO high-impedance drift"
+          ],
           "electrical_verification": "Microscope inspection under 20x. Continuity test between adjacent digital pins 0-53.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 355],
+        "safe_temperature_c": [
+          340,
+          355
+        ],
         "preheat_temp_c": 130,
         "max_dwell_time_seconds": 12,
         "flux_recommendation": "High-Activity Gel Flux",
         "notes": "Drag soldering with mini-wave chisel tip recommended for replacement."
       },
-      "salvage_value_usd": 7.50
+      "salvage_value_usd": 7.5
     },
     {
       "component_id": "soc_esp32_wroom_32",
@@ -112,14 +143,23 @@
         "standard_name": "Module-38 SMD Castellation",
         "mounting_type": "SMD",
         "pin_count": 38,
-        "typical_dimensions_mm": [25.5, 18.0],
+        "typical_dimensions_mm": [
+          25.5,
+          18.0
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 3.3,
-        "voltage_range_v": [3.0, 3.6],
+        "voltage_range_v": [
+          3.0,
+          3.6
+        ],
         "max_current_draw_ma": 500.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 4.0
       },
       "visual_features": {
@@ -132,26 +172,33 @@
         {
           "code": "FM-SOC-01",
           "description": "Flash SPI Bus Corruption / Brownout Crash",
-          "observable_symptoms": ["Continuous serial reboot log: 'rst:0x10 (RTCWDT_RTC_RESET),boot:0x13'"],
+          "observable_symptoms": [
+            "Continuous serial reboot log: 'rst:0x10 (RTCWDT_RTC_RESET),boot:0x13'"
+          ],
           "electrical_verification": "Monitor UART0 TX (115200 baud). Probe SPI Flash VDD (3.3V) during startup sequence.",
           "severity": "Critical"
         },
         {
           "code": "FM-SOC-02",
           "description": "Damaged PCB Trace Antenna",
-          "observable_symptoms": ["Wi-Fi RSSI degraded by >40 dBm; unable to connect beyond 1 meter range"],
+          "observable_symptoms": [
+            "Wi-Fi RSSI degraded by >40 dBm; unable to connect beyond 1 meter range"
+          ],
           "electrical_verification": "Visual inspection under 20x stereo microscope for copper trace scratches near meander line.",
           "severity": "Medium"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 360],
+        "safe_temperature_c": [
+          340,
+          360
+        ],
         "preheat_temp_c": 150,
         "max_dwell_time_seconds": 20,
         "flux_recommendation": "Tacky BGA Rosin Flux",
         "notes": "Large ground pad under RF shield requires bottom preheat plate at 130-150C to avoid tearing module pads."
       },
-      "salvage_value_usd": 3.80
+      "salvage_value_usd": 3.8
     },
     {
       "component_id": "mcu_rp2040",
@@ -164,14 +211,23 @@
         "standard_name": "QFN-56",
         "mounting_type": "SMD",
         "pin_count": 56,
-        "typical_dimensions_mm": [7.0, 7.0],
+        "typical_dimensions_mm": [
+          7.0,
+          7.0
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 3.3,
-        "voltage_range_v": [1.8, 3.3],
+        "voltage_range_v": [
+          1.8,
+          3.3
+        ],
         "max_current_draw_ma": 100.0,
-        "operating_temp_range_c": [-20.0, 85.0],
+        "operating_temp_range_c": [
+          -20.0,
+          85.0
+        ],
         "criticality_weight": 3.8
       },
       "visual_features": {
@@ -184,19 +240,24 @@
         {
           "code": "FM-MCU-04",
           "description": "Core 1.1V Internal LDO Collapse",
-          "observable_symptoms": ["USB bootloader fails to enumerate; zero heat on silicon"],
+          "observable_symptoms": [
+            "USB bootloader fails to enumerate; zero heat on silicon"
+          ],
           "electrical_verification": "Measure VREG_OUT (pin 45) for nominal 1.1V core logic supply.",
           "severity": "Critical"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 130,
         "max_dwell_time_seconds": 12,
         "flux_recommendation": "No-Clean RMA Flux",
         "notes": "Bottom central ground pad requires hot-air nozzle sized to 7x7mm."
       },
-      "salvage_value_usd": 1.50
+      "salvage_value_usd": 1.5
     },
     {
       "component_id": "ldo_ams1117_50",
@@ -209,14 +270,23 @@
         "standard_name": "SOT-223",
         "mounting_type": "SMD",
         "pin_count": 4,
-        "typical_dimensions_mm": [6.5, 3.5],
+        "typical_dimensions_mm": [
+          6.5,
+          3.5
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [6.5, 12.0],
+        "voltage_range_v": [
+          6.5,
+          12.0
+        ],
         "max_current_draw_ma": 1000.0,
-        "operating_temp_range_c": [-20.0, 125.0],
+        "operating_temp_range_c": [
+          -20.0,
+          125.0
+        ],
         "criticality_weight": 3.8
       },
       "visual_features": {
@@ -229,20 +299,28 @@
         {
           "code": "FM-PWR-01",
           "description": "Thermal Runaway / Shorted Pass Element",
-          "observable_symptoms": ["Discoloration or scorching on SOT-223 tab", "Unregulated input voltage (>9V) bleeding directly onto 5V bus"],
+          "observable_symptoms": [
+            "Discoloration or scorching on SOT-223 tab",
+            "Unregulated input voltage (>9V) bleeding directly onto 5V bus"
+          ],
           "electrical_verification": "Power board via DC jack (9V); measure VOUT on Pin 2 and center tab. If >5.2V or <4.7V under 100mA load, component is failed.",
           "severity": "Critical"
         },
         {
           "code": "FM-PWR-02",
           "description": "Output Open Circuit / Thermal Fuse Blown",
-          "observable_symptoms": ["Board LEDs completely off when powered from DC barrel jack; 0V on 5V rail"],
+          "observable_symptoms": [
+            "Board LEDs completely off when powered from DC barrel jack; 0V on 5V rail"
+          ],
           "electrical_verification": "Measure resistance from Pin 2 (VOUT) to Pin 3 (VIN). Open circuit indicates blown internal thermal fuse.",
           "severity": "Critical"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 360],
+        "safe_temperature_c": [
+          340,
+          360
+        ],
         "preheat_temp_c": 130,
         "max_dwell_time_seconds": 12,
         "flux_recommendation": "Tacky Gel Rosin Flux",
@@ -261,14 +339,23 @@
         "standard_name": "SOT-223",
         "mounting_type": "SMD",
         "pin_count": 4,
-        "typical_dimensions_mm": [6.5, 3.5],
+        "typical_dimensions_mm": [
+          6.5,
+          3.5
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 3.3,
-        "voltage_range_v": [4.75, 12.0],
+        "voltage_range_v": [
+          4.75,
+          12.0
+        ],
         "max_current_draw_ma": 800.0,
-        "operating_temp_range_c": [-20.0, 125.0],
+        "operating_temp_range_c": [
+          -20.0,
+          125.0
+        ],
         "criticality_weight": 3.5
       },
       "visual_features": {
@@ -281,13 +368,18 @@
         {
           "code": "FM-PWR-03",
           "description": "Brownout Voltage Sag Under Dynamic RF Load",
-          "observable_symptoms": ["ESP32/RF modules continuously reboot when enabling Wi-Fi TX"],
+          "observable_symptoms": [
+            "ESP32/RF modules continuously reboot when enabling Wi-Fi TX"
+          ],
           "electrical_verification": "Measure 3.3V rail with oscilloscope during boot; check for transient drops below 3.0V during 400mA current pulses.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 360],
+        "safe_temperature_c": [
+          340,
+          360
+        ],
         "preheat_temp_c": 130,
         "max_dwell_time_seconds": 12,
         "flux_recommendation": "Tacky Gel Rosin Flux",
@@ -306,14 +398,23 @@
         "standard_name": "SOIC-8 EP",
         "mounting_type": "SMD",
         "pin_count": 8,
-        "typical_dimensions_mm": [4.9, 3.9],
+        "typical_dimensions_mm": [
+          4.9,
+          3.9
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [4.5, 28.0],
+        "voltage_range_v": [
+          4.5,
+          28.0
+        ],
         "max_current_draw_ma": 3000.0,
-        "operating_temp_range_c": [-20.0, 85.0],
+        "operating_temp_range_c": [
+          -20.0,
+          85.0
+        ],
         "criticality_weight": 3.6
       },
       "visual_features": {
@@ -326,19 +427,24 @@
         {
           "code": "FM-PWR-04",
           "description": "High-Side MOSFET Breakdown",
-          "observable_symptoms": ["Full VIN input passes straight to VOUT; destruction of downstream ICs"],
+          "observable_symptoms": [
+            "Full VIN input passes straight to VOUT; destruction of downstream ICs"
+          ],
           "electrical_verification": "Check SW (pin 8) to VIN (pin 7) resistance. Must read >100k ohms.",
           "severity": "Critical"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 355],
+        "safe_temperature_c": [
+          340,
+          355
+        ],
         "preheat_temp_c": 130,
         "max_dwell_time_seconds": 10,
         "flux_recommendation": "No-Clean Liquid Flux",
         "notes": "Bottom exposed pad requires hot air stream directed beneath board."
       },
-      "salvage_value_usd": 1.20
+      "salvage_value_usd": 1.2
     },
     {
       "component_id": "usb_atmega16u2",
@@ -351,14 +457,23 @@
         "standard_name": "QFN-32",
         "mounting_type": "SMD",
         "pin_count": 32,
-        "typical_dimensions_mm": [5.0, 5.0],
+        "typical_dimensions_mm": [
+          5.0,
+          5.0
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [2.7, 5.5],
+        "voltage_range_v": [
+          2.7,
+          5.5
+        ],
         "max_current_draw_ma": 30.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 3.0
       },
       "visual_features": {
@@ -371,19 +486,24 @@
         {
           "code": "FM-COMM-01",
           "description": "USB ESD Surge / Blown D+/D- Lines",
-          "observable_symptoms": ["'USB Device Not Recognized' error on host PC; 0mA USB enumeration"],
+          "observable_symptoms": [
+            "'USB Device Not Recognized' error on host PC; 0mA USB enumeration"
+          ],
           "electrical_verification": "Measure diode drop from USB D+ (pin 2) and D- (pin 3) to GND. Normal: ~0.65V. Short to GND (<50 ohms) confirms blown transceiver.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 355],
+        "safe_temperature_c": [
+          340,
+          355
+        ],
         "preheat_temp_c": 140,
         "max_dwell_time_seconds": 10,
         "flux_recommendation": "Low-viscosity RMA Liquid Flux",
         "notes": "QFN package has hidden ground pad underneath. Requires uniform bottom preheating."
       },
-      "salvage_value_usd": 2.20
+      "salvage_value_usd": 2.2
     },
     {
       "component_id": "usb_ch340g",
@@ -396,14 +516,23 @@
         "standard_name": "SOP-16",
         "mounting_type": "SMD",
         "pin_count": 16,
-        "typical_dimensions_mm": [10.0, 3.9],
+        "typical_dimensions_mm": [
+          10.0,
+          3.9
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [3.3, 5.3],
+        "voltage_range_v": [
+          3.3,
+          5.3
+        ],
         "max_current_draw_ma": 30.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 2.8
       },
       "visual_features": {
@@ -416,13 +545,18 @@
         {
           "code": "FM-COMM-03",
           "description": "Missing 12MHz Clock Input / Resonator Drift",
-          "observable_symptoms": ["Baud rate garbled; characters receive as unreadable hex noise"],
+          "observable_symptoms": [
+            "Baud rate garbled; characters receive as unreadable hex noise"
+          ],
           "electrical_verification": "Measure XI (pin 7) and XO (pin 8) for clean 12MHz oscillation.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 120,
         "max_dwell_time_seconds": 10,
         "flux_recommendation": "Standard RMA Flux",
@@ -441,14 +575,23 @@
         "standard_name": "QFN-28",
         "mounting_type": "SMD",
         "pin_count": 28,
-        "typical_dimensions_mm": [5.0, 5.0],
+        "typical_dimensions_mm": [
+          5.0,
+          5.0
+        ],
         "thermal_pad_present": true
       },
       "electrical_specs": {
         "voltage_nominal_v": 3.3,
-        "voltage_range_v": [3.0, 3.6],
+        "voltage_range_v": [
+          3.0,
+          3.6
+        ],
         "max_current_draw_ma": 26.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 2.8
       },
       "visual_features": {
@@ -461,19 +604,24 @@
         {
           "code": "FM-COMM-02",
           "description": "Internal 3.3V LDO Failure from Overcurrent",
-          "observable_symptoms": ["Chip runs scalding hot (>80C); VDD output reads <1.5V"],
+          "observable_symptoms": [
+            "Chip runs scalding hot (>80C); VDD output reads <1.5V"
+          ],
           "electrical_verification": "Disconnect external sensors; measure current into pin 7 (REGIN). If >100mA quiescent, internal regulator is shorted.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 120,
         "max_dwell_time_seconds": 10,
         "flux_recommendation": "No-Clean Liquid Flux",
         "notes": "Use solder paste syringe and hot-air nozzle matching 5x5mm package."
       },
-      "salvage_value_usd": 1.80
+      "salvage_value_usd": 1.8
     },
     {
       "component_id": "osc_16mhz_crystal",
@@ -486,14 +634,23 @@
         "standard_name": "HC-49S / SMD-5032",
         "mounting_type": "SMD / THT",
         "pin_count": 2,
-        "typical_dimensions_mm": [11.0, 4.5],
+        "typical_dimensions_mm": [
+          11.0,
+          4.5
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 0.0,
-        "voltage_range_v": [-0.5, 5.5],
+        "voltage_range_v": [
+          -0.5,
+          5.5
+        ],
         "max_current_draw_ma": 2.0,
-        "operating_temp_range_c": [-20.0, 70.0],
+        "operating_temp_range_c": [
+          -20.0,
+          70.0
+        ],
         "criticality_weight": 2.5
       },
       "visual_features": {
@@ -506,19 +663,24 @@
         {
           "code": "FM-CLK-01",
           "description": "Crystal Quartz Fracture From Mechanical Shock",
-          "observable_symptoms": ["MCU fails to boot; clock frequency reads 0 Hz or unstable wandering frequency"],
+          "observable_symptoms": [
+            "MCU fails to boot; clock frequency reads 0 Hz or unstable wandering frequency"
+          ],
           "electrical_verification": "Measure oscillation amplitude on XTAL2 with 10x oscilloscope probe. Must show clean 16MHz sine wave.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [320, 340],
+        "safe_temperature_c": [
+          320,
+          340
+        ],
         "preheat_temp_c": 110,
         "max_dwell_time_seconds": 8,
         "flux_recommendation": "Standard Rosin Core Solder",
         "notes": "Excessive heat (>360C) de-tunes quartz wafer. Solder quickly."
       },
-      "salvage_value_usd": 0.30
+      "salvage_value_usd": 0.3
     },
     {
       "component_id": "cap_electrolytic_47uf",
@@ -531,14 +693,23 @@
         "standard_name": "Radial Can / SMD Size D",
         "mounting_type": "THT / SMD",
         "pin_count": 2,
-        "typical_dimensions_mm": [6.3, 7.7],
+        "typical_dimensions_mm": [
+          6.3,
+          7.7
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 12.0,
-        "voltage_range_v": [0.0, 25.0],
+        "voltage_range_v": [
+          0.0,
+          25.0
+        ],
         "max_current_draw_ma": 150.0,
-        "operating_temp_range_c": [-40.0, 105.0],
+        "operating_temp_range_c": [
+          -40.0,
+          105.0
+        ],
         "criticality_weight": 2.0
       },
       "visual_features": {
@@ -551,20 +722,27 @@
         {
           "code": "FM-CAP-01",
           "description": "Electrolyte Dry-Out / Elevated ESR",
-          "observable_symptoms": ["High ripple voltage (>200mVpp) on 5V rail; MCU resets randomly during relay switching"],
+          "observable_symptoms": [
+            "High ripple voltage (>200mVpp) on 5V rail; MCU resets randomly during relay switching"
+          ],
           "electrical_verification": "Test with in-circuit ESR meter. ESR > 2.0 ohms indicates degraded capacitor requiring replacement.",
           "severity": "Medium"
         },
         {
           "code": "FM-CAP-02",
           "description": "Dielectric Puncture / Direct Short to Ground",
-          "observable_symptoms": ["Power supply trips overcurrent protection immediately upon connection"],
+          "observable_symptoms": [
+            "Power supply trips overcurrent protection immediately upon connection"
+          ],
           "electrical_verification": "Resistance across capacitor pins reads <5 ohms in both directions.",
           "severity": "Critical"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 100,
         "max_dwell_time_seconds": 6,
         "flux_recommendation": "Rosin Core 63/37 or SAC305",
@@ -583,14 +761,23 @@
         "standard_name": "SMA / DO-214AC",
         "mounting_type": "SMD",
         "pin_count": 2,
-        "typical_dimensions_mm": [5.2, 2.6],
+        "typical_dimensions_mm": [
+          5.2,
+          2.6
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 12.0,
-        "voltage_range_v": [0.0, 1000.0],
+        "voltage_range_v": [
+          0.0,
+          1000.0
+        ],
         "max_current_draw_ma": 1000.0,
-        "operating_temp_range_c": [-55.0, 150.0],
+        "operating_temp_range_c": [
+          -55.0,
+          150.0
+        ],
         "criticality_weight": 2.2
       },
       "visual_features": {
@@ -603,19 +790,24 @@
         {
           "code": "FM-DIO-01",
           "description": "Blown Open by Massive Reverse Current Surge",
-          "observable_symptoms": ["Zero DC voltage passes to regulator; board only works from USB"],
+          "observable_symptoms": [
+            "Zero DC voltage passes to regulator; board only works from USB"
+          ],
           "electrical_verification": "DMM Diode mode: forward voltage reads OL (Open Loop). Nominal forward drop is 0.65V to 0.75V.",
           "severity": "Medium"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [340, 360],
+        "safe_temperature_c": [
+          340,
+          360
+        ],
         "preheat_temp_c": 110,
         "max_dwell_time_seconds": 8,
         "flux_recommendation": "Standard Gel Flux",
         "notes": "Verify cathode band orientation matches PCB silkscreen marking."
       },
-      "salvage_value_usd": 0.10
+      "salvage_value_usd": 0.1
     },
     {
       "component_id": "conn_gpio_headers",
@@ -628,14 +820,23 @@
         "standard_name": "1x6 / 1x8 / 1x10 Header Strips",
         "mounting_type": "THT",
         "pin_count": 32,
-        "typical_dimensions_mm": [25.4, 2.54],
+        "typical_dimensions_mm": [
+          25.4,
+          2.54
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [0.0, 50.0],
+        "voltage_range_v": [
+          0.0,
+          50.0
+        ],
         "max_current_draw_ma": 3000.0,
-        "operating_temp_range_c": [-40.0, 105.0],
+        "operating_temp_range_c": [
+          -40.0,
+          105.0
+        ],
         "criticality_weight": 1.5
       },
       "visual_features": {
@@ -648,19 +849,24 @@
         {
           "code": "FM-CON-01",
           "description": "Cold Solder Joint or Lifted Through-Hole Barrel",
-          "observable_symptoms": ["Intermittent peripheral communication; sensor values drop out when board is flexed"],
+          "observable_symptoms": [
+            "Intermittent peripheral communication; sensor values drop out when board is flexed"
+          ],
           "electrical_verification": "Continuity test while gently wiggling pin header. Resistance must remain strictly below 0.05 ohms.",
           "severity": "Low"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 90,
         "max_dwell_time_seconds": 5,
         "flux_recommendation": "Rosin Core 63/37 Solder",
         "notes": "Reflow joints using soldering iron. Avoid touching black plastic shroud to prevent melting."
       },
-      "salvage_value_usd": 0.60
+      "salvage_value_usd": 0.6
     },
     {
       "component_id": "ic_opamp_lm358",
@@ -673,14 +879,23 @@
         "standard_name": "SOIC-8",
         "mounting_type": "SMD",
         "pin_count": 8,
-        "typical_dimensions_mm": [4.9, 3.9],
+        "typical_dimensions_mm": [
+          4.9,
+          3.9
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [3.0, 32.0],
+        "voltage_range_v": [
+          3.0,
+          32.0
+        ],
         "max_current_draw_ma": 1.0,
-        "operating_temp_range_c": [0.0, 70.0],
+        "operating_temp_range_c": [
+          0.0,
+          70.0
+        ],
         "criticality_weight": 2.2
       },
       "visual_features": {
@@ -693,19 +908,24 @@
         {
           "code": "FM-AMP-01",
           "description": "Comparator Latch / Failure to Switch Power Source",
-          "observable_symptoms": ["Board fails to power from USB when DC barrel jack is unplugged"],
+          "observable_symptoms": [
+            "Board fails to power from USB when DC barrel jack is unplugged"
+          ],
           "electrical_verification": "Measure Pin 1 (Output 1) voltage while toggling VIN input. Should transition between 0V and 5V.",
           "severity": "Medium"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [330, 350],
+        "safe_temperature_c": [
+          330,
+          350
+        ],
         "preheat_temp_c": 110,
         "max_dwell_time_seconds": 8,
         "flux_recommendation": "RMA No-Clean Flux",
         "notes": "Standard SOIC-8 reflow."
       },
-      "salvage_value_usd": 0.40
+      "salvage_value_usd": 0.4
     },
     {
       "component_id": "fuse_resettable_ptc",
@@ -718,14 +938,23 @@
         "standard_name": "1812 SMD",
         "mounting_type": "SMD",
         "pin_count": 2,
-        "typical_dimensions_mm": [4.5, 3.2],
+        "typical_dimensions_mm": [
+          4.5,
+          3.2
+        ],
         "thermal_pad_present": false
       },
       "electrical_specs": {
         "voltage_nominal_v": 5.0,
-        "voltage_range_v": [0.0, 15.0],
+        "voltage_range_v": [
+          0.0,
+          15.0
+        ],
         "max_current_draw_ma": 500.0,
-        "operating_temp_range_c": [-40.0, 85.0],
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
         "criticality_weight": 2.5
       },
       "visual_features": {
@@ -738,19 +967,378 @@
         {
           "code": "FM-FUS-01",
           "description": "Tripped High-Resistance State Due to Persistent USB Port Short",
-          "observable_symptoms": ["VUSB drops to <1.5V when connected to host PC; fuse runs hot (>60C)"],
+          "observable_symptoms": [
+            "VUSB drops to <1.5V when connected to host PC; fuse runs hot (>60C)"
+          ],
           "electrical_verification": "Unplug USB, let cool for 2 minutes. Measure resistance across PTC. If >0.5 ohms cold, fuse polymer is fatigued.",
           "severity": "High"
         }
       ],
       "rework_protocol": {
-        "safe_temperature_c": [320, 340],
+        "safe_temperature_c": [
+          320,
+          340
+        ],
         "preheat_temp_c": 100,
         "max_dwell_time_seconds": 6,
         "flux_recommendation": "Standard Gel Flux",
         "notes": "Replace if resistance fails to reset below 0.25 ohms cold."
       },
       "salvage_value_usd": 0.35
+    },
+    {
+      "component_id": "mcu_stm32f103c8t6",
+      "part_number": "STM32F103C8T6",
+      "manufacturer_ref": "STMicroelectronics",
+      "category": "MCU",
+      "subsystem": "Processing",
+      "functional_role": "ARM Cortex-M3 32-bit 72MHz Microcontroller (Blue Pill)",
+      "package": {
+        "standard_name": "LQFP-48",
+        "mounting_type": "SMD",
+        "pin_count": 48,
+        "typical_dimensions_mm": [
+          7.0,
+          7.0
+        ],
+        "thermal_pad_present": false
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 3.3,
+        "voltage_range_v": [
+          2.0,
+          3.6
+        ],
+        "max_current_draw_ma": 150.0,
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
+        "criticality_weight": 4.0
+      },
+      "visual_features": {
+        "body_color": "Black",
+        "pin_distribution": "48-pin Low-Profile Quad Flat Package",
+        "min_aspect_ratio": 0.95,
+        "max_aspect_ratio": 1.05
+      },
+      "failure_modes": [
+        {
+          "code": "FM-MCU-05",
+          "description": "NRST line held low or 3.3V VDD internal short",
+          "observable_symptoms": [
+            "ST-Link programmer fails to connect; zero LED activity"
+          ],
+          "electrical_verification": "Measure NRST (pin 7) for 3.3V. Measure VDD (pins 9, 24, 36, 48) to VSS resistance.",
+          "severity": "Critical"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          330,
+          350
+        ],
+        "preheat_temp_c": 120,
+        "max_dwell_time_seconds": 12,
+        "flux_recommendation": "RMA No-Clean Flux",
+        "notes": "Hot air reflow with fine nozzle or drag soldering."
+      },
+      "salvage_value_usd": 2.8
+    },
+    {
+      "component_id": "mcu_attiny85",
+      "part_number": "ATtiny85",
+      "manufacturer_ref": "Microchip Technology",
+      "category": "MCU",
+      "subsystem": "Processing",
+      "functional_role": "8-bit AVR Microcontroller with 8KB Flash (Compact 8-pin)",
+      "package": {
+        "standard_name": "SOIC-8 / DIP-8",
+        "mounting_type": "SMD / THT",
+        "pin_count": 8,
+        "typical_dimensions_mm": [
+          4.9,
+          3.9
+        ],
+        "thermal_pad_present": false
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 5.0,
+        "voltage_range_v": [
+          1.8,
+          5.5
+        ],
+        "max_current_draw_ma": 20.0,
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
+        "criticality_weight": 3.5
+      },
+      "visual_features": {
+        "body_color": "Black",
+        "pin_distribution": "8-pin dual in-line or small outline",
+        "min_aspect_ratio": 1.1,
+        "max_aspect_ratio": 1.4
+      },
+      "failure_modes": [
+        {
+          "code": "FM-MCU-06",
+          "description": "RESET pin fused as GPIO disabling ISP programming",
+          "observable_symptoms": [
+            "High-voltage programmer required to reset fuses"
+          ],
+          "electrical_verification": "Check 12V pulse response on PB5 (RESET).",
+          "severity": "High"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          320,
+          340
+        ],
+        "preheat_temp_c": 100,
+        "max_dwell_time_seconds": 8,
+        "flux_recommendation": "Standard Gel Flux",
+        "notes": "Standard 8-pin package."
+      },
+      "salvage_value_usd": 1.25
+    },
+    {
+      "component_id": "ic_logic_74hc595",
+      "part_number": "74HC595",
+      "manufacturer_ref": "Texas Instruments / Nexperia",
+      "category": "Passive",
+      "subsystem": "Input/Output",
+      "functional_role": "8-Bit Serial-In Parallel-Out Shift Register with 3-State Outputs",
+      "package": {
+        "standard_name": "SOIC-16 / DIP-16",
+        "mounting_type": "SMD / THT",
+        "pin_count": 16,
+        "typical_dimensions_mm": [
+          9.9,
+          3.9
+        ],
+        "thermal_pad_present": false
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 5.0,
+        "voltage_range_v": [
+          2.0,
+          6.0
+        ],
+        "max_current_draw_ma": 70.0,
+        "operating_temp_range_c": [
+          -40.0,
+          125.0
+        ],
+        "criticality_weight": 2.5
+      },
+      "visual_features": {
+        "body_color": "Black",
+        "pin_distribution": "16-pin dual outline",
+        "min_aspect_ratio": 2.2,
+        "max_aspect_ratio": 2.8
+      },
+      "failure_modes": [
+        {
+          "code": "FM-LOG-01",
+          "description": "Output latch driver blown by high-current LED load",
+          "observable_symptoms": [
+            "Specific output pins stuck permanently HIGH or LOW"
+          ],
+          "electrical_verification": "Cycle serial data clock (SH_CP); probe QA-QH parallel outputs.",
+          "severity": "Medium"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          330,
+          350
+        ],
+        "preheat_temp_c": 110,
+        "max_dwell_time_seconds": 10,
+        "flux_recommendation": "RMA Flux",
+        "notes": "Standard SOIC-16 rework."
+      },
+      "salvage_value_usd": 0.35
+    },
+    {
+      "component_id": "pwr_buck_lm2596",
+      "part_number": "LM2596S-5.0",
+      "manufacturer_ref": "Texas Instruments / ON Semi",
+      "category": "LDO",
+      "subsystem": "Power",
+      "functional_role": "3A Step-Down Voltage Switching Regulator (150kHz)",
+      "package": {
+        "standard_name": "TO-263 (D2PAK)",
+        "mounting_type": "SMD",
+        "pin_count": 5,
+        "typical_dimensions_mm": [
+          10.2,
+          9.0
+        ],
+        "thermal_pad_present": true
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 5.0,
+        "voltage_range_v": [
+          7.0,
+          40.0
+        ],
+        "max_current_draw_ma": 3000.0,
+        "operating_temp_range_c": [
+          -40.0,
+          125.0
+        ],
+        "criticality_weight": 3.8
+      },
+      "visual_features": {
+        "body_color": "Black with Large Solder Tab",
+        "pin_distribution": "5-pin gull wing bottom with large top tab",
+        "min_aspect_ratio": 0.9,
+        "max_aspect_ratio": 1.2
+      },
+      "failure_modes": [
+        {
+          "code": "FM-PWR-05",
+          "description": "Switching Transistor Punch-Through",
+          "observable_symptoms": [
+            "Output voltage equals input voltage (unregulated 12-24V dump)"
+          ],
+          "electrical_verification": "Resistance from Pin 1 (VIN) to Pin 2 (OUTPUT). If <10 ohms, pass switch is shorted.",
+          "severity": "Critical"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          350,
+          370
+        ],
+        "preheat_temp_c": 150,
+        "max_dwell_time_seconds": 15,
+        "flux_recommendation": "Heavy Duty Rosin Flux",
+        "notes": "Large copper tab requires sustained bottom board preheat."
+      },
+      "salvage_value_usd": 1.6
+    },
+    {
+      "component_id": "usb_ft232rl",
+      "part_number": "FT232RL",
+      "manufacturer_ref": "FTDI Chip",
+      "category": "USB-UART",
+      "subsystem": "Communication",
+      "functional_role": "USB 2.0 Full Speed to UART Bridge with Internal EEPROM",
+      "package": {
+        "standard_name": "SSOP-28",
+        "mounting_type": "SMD",
+        "pin_count": 28,
+        "typical_dimensions_mm": [
+          10.2,
+          5.3
+        ],
+        "thermal_pad_present": false
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 5.0,
+        "voltage_range_v": [
+          3.3,
+          5.25
+        ],
+        "max_current_draw_ma": 25.0,
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
+        "criticality_weight": 3.0
+      },
+      "visual_features": {
+        "body_color": "Black",
+        "pin_distribution": "28-pin shrink small outline package",
+        "min_aspect_ratio": 1.8,
+        "max_aspect_ratio": 2.2
+      },
+      "failure_modes": [
+        {
+          "code": "FM-COMM-04",
+          "description": "PID 0000 Erase / Firmware Bricking from Driver Surge",
+          "observable_symptoms": [
+            "Device enumerates with PID 0000 on Windows"
+          ],
+          "electrical_verification": "Read USB descriptor strings with FT_PROG utility.",
+          "severity": "High"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          330,
+          350
+        ],
+        "preheat_temp_c": 120,
+        "max_dwell_time_seconds": 10,
+        "flux_recommendation": "No-Clean Liquid Flux",
+        "notes": "Fine-pitch 0.65mm leads."
+      },
+      "salvage_value_usd": 3.2
+    },
+    {
+      "component_id": "sensor_mpu6050",
+      "part_number": "MPU-6050",
+      "manufacturer_ref": "InvenSense (TDK)",
+      "category": "Passive",
+      "subsystem": "Input/Output",
+      "functional_role": "6-Axis I2C MotionTracking Device (Gyroscope + Accelerometer)",
+      "package": {
+        "standard_name": "QFN-24",
+        "mounting_type": "SMD",
+        "pin_count": 24,
+        "typical_dimensions_mm": [
+          4.0,
+          4.0
+        ],
+        "thermal_pad_present": true
+      },
+      "electrical_specs": {
+        "voltage_nominal_v": 3.3,
+        "voltage_range_v": [
+          2.375,
+          3.46
+        ],
+        "max_current_draw_ma": 4.0,
+        "operating_temp_range_c": [
+          -40.0,
+          85.0
+        ],
+        "criticality_weight": 2.8
+      },
+      "visual_features": {
+        "body_color": "Black",
+        "pin_distribution": "24-pin Quad Flat No-Lead (perimeter)",
+        "min_aspect_ratio": 0.95,
+        "max_aspect_ratio": 1.05
+      },
+      "failure_modes": [
+        {
+          "code": "FM-SEN-01",
+          "description": "I2C Bus Lockup / Silicon MEMS Stiction",
+          "observable_symptoms": [
+            "I2C bus address 0x68 fails to ACK; SDA held LOW"
+          ],
+          "electrical_verification": "Probe SDA and SCL with oscilloscope for pullup to 3.3V.",
+          "severity": "Medium"
+        }
+      ],
+      "rework_protocol": {
+        "safe_temperature_c": [
+          330,
+          350
+        ],
+        "preheat_temp_c": 130,
+        "max_dwell_time_seconds": 8,
+        "flux_recommendation": "No-Clean Low Residue Flux",
+        "notes": "Avoid washing flux under MEMS sensor acoustic cavity."
+      },
+      "salvage_value_usd": 2.1
     }
   ]
 }
