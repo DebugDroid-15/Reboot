@@ -26,11 +26,22 @@ export interface DiagnosisData {
   severity: string;
   probability: number;
   reasoning: string[];
+  faultStatus?: string;
+  evidenceTrace?: string;
 }
 
 export interface RepairPlan {
   steps: string[];
   preserve: string[];
+  safeTemperatureRange?: string;
+  verificationProcedure?: string;
+}
+
+export interface EnvironmentalImpactData {
+  embodiedCarbonSavedKg?: number;
+  landfillDivertedPct?: number;
+  salvageValueUSD?: number;
+  confidenceLevel?: string;
 }
 
 export interface SecondLifeData {
@@ -38,6 +49,7 @@ export interface SecondLifeData {
   compatibility: number;
   alternative: string;
   recoveredCapabilities: string[];
+  environmentalImpact?: EnvironmentalImpactData;
 }
 
 export interface ElectronicPatient {

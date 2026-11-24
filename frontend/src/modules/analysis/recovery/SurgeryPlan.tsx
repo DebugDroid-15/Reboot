@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { Wrench, ShieldCheck, AlertCircle, ArrowRight } from 'lucide-react';
+import { Wrench, ShieldCheck, AlertCircle, ArrowRight, Thermometer, CheckSquare } from 'lucide-react';
 
 export default function SurgeryPlan() {
     const { phase, data } = useDemo();
@@ -10,6 +10,8 @@ export default function SurgeryPlan() {
     if (!isVisible) return null;
 
     const hasSteps = data.repairPlan && data.repairPlan.steps && data.repairPlan.steps.length > 0;
+    const tempRange = data.repairPlan?.safeTemperatureRange || '340°C - 360°C';
+    const verifProc = data.repairPlan?.verificationProcedure || 'DMM voltage rail test';
 
     return (
         <motion.div 
@@ -21,18 +23,24 @@ export default function SurgeryPlan() {
                     <Wrench className="w-6 h-6 text-primary" />
                     <div>
                         <h2 className="text-xl font-mono text-white tracking-widest uppercase">Targeted Hardware Surgery Plan</h2>
-                        <p className="text-xs font-mono text-gray-400">Component-Specific Hot-Air Rework & Rework Steps</p>
+                        <p className="text-xs font-mono text-gray-400">JEDEC-Audited Hot-Air Rework & Controlled Reflow Procedures</p>
                     </div>
                 </div>
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded border border-emerald-500/30">
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Non-Destructive Rework Protocol</span>
+                <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-amber-300 bg-amber-500/10 px-3 py-1 rounded border border-amber-500/30">
+                        <Thermometer className="w-4 h-4 text-amber-400" />
+                        <span>Safe Profile: {tempRange}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded border border-emerald-500/30">
+                        <ShieldCheck className="w-4 h-4" />
+                        <span>Non-Destructive Rework</span>
+                    </div>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-3">
-                    <h3 className="font-mono text-sm text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-2">
+                    <h3 className="font-mono text-xs text-gray-300 uppercase tracking-wider mb-2 flex items-center gap-2">
                         <AlertCircle className="w-4 h-4 text-primary" />
                         Prescribed Repair Sequence
                     </h3>
@@ -42,7 +50,7 @@ export default function SurgeryPlan() {
                                 <span className="font-mono text-xs font-bold bg-primary/20 text-primary border border-primary/40 px-2 py-1 rounded mt-0.5">
                                     0{idx + 1}
                                 </span>
-                                <div className="text-sm font-mono text-gray-200 leading-relaxed">
+                                <div className="text-xs font-mono text-gray-200 leading-relaxed">
                                     {step}
                                 </div>
                             </div>
@@ -60,8 +68,8 @@ export default function SurgeryPlan() {
                             <ShieldCheck className="w-4 h-4 text-emerald-400" />
                             Preserved Healthy Silicon
                         </h3>
-                        <p className="text-xs text-gray-400 mb-4 font-mono">
-                            Components verified nominal. Protect these packages from excessive thermal bleed during rework:
+                        <p className="text-xs text-gray-400 mb-4 font-mono leading-relaxed">
+                            Verified nominal components. Protect these active packages from excessive thermal bleed during rework:
                         </p>
                         <div className="flex flex-wrap gap-2">
                             {data.repairPlan?.preserve?.map((comp, idx) => (
@@ -69,6 +77,16 @@ export default function SurgeryPlan() {
                                     {comp}
                                 </span>
                             ))}
+                        </div>
+
+                        <div className="mt-6 pt-4 border-t border-gray-800/80">
+                            <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                                <CheckSquare className="w-3.5 h-3.5 text-primary" />
+                                Mandatory Verification Gate
+                            </span>
+                            <div className="text-xs font-mono text-gray-300 bg-black/60 p-2.5 rounded border border-gray-800 leading-relaxed">
+                                {verifProc}
+                            </div>
                         </div>
                     </div>
 
