@@ -17,7 +17,27 @@
 
 ---
 
-## 2. Key Architectural Pillars
+## 2. Visual Interface & Diagnostic Gallery
+
+| 1. Mission-Control Landing & Telemetry | 2. Core Architecture & SDG Impact Matrix |
+| :---: | :---: |
+| ![Landing Hero](screenshots/01_landing_hero.png) | ![Landing Architecture](screenshots/02_landing_technology.png) |
+
+| 3. Electronic Patient Admission & Presets | 4. Component Intelligence & OCR Markings |
+| :---: | :---: |
+| ![Patient Admission](screenshots/03_patient_admission.png) | ![Component Intelligence](screenshots/04_component_intelligence.png) |
+
+| 5. Digital Twin & HIL Multimeter Telemetry | 6. Clinical Triage & Cascading Risk |
+| :---: | :---: |
+| ![Digital Twin & HIL](screenshots/05_digital_twin_and_hil.png) | ![Clinical Triage](screenshots/06_clinical_triage.png) |
+
+| 7. Hardware Surgery & Bench Verification | 8. Circular Second-Life Valuation |
+| :---: | :---: |
+| ![Hardware Surgery](screenshots/07_hardware_surgery.png) | ![Second Life](screenshots/08_second_life_valuation.png) |
+
+---
+
+## 3. Key Architectural Pillars
 
 ### A. Optical Intelligence Layer
 - **YOLOv8 Neural Detection**: High-speed component detection trained across 22 electronic classes (ICs, voltage regulators, capacitors, resistors, oscillators, connectors, diodes, and transistors).
