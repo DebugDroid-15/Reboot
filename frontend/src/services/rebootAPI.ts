@@ -1,6 +1,7 @@
 import type { PatientData } from '../demo/realisticPatientData';
 import { 
   scanBoard, 
+  scanSampleBoard,
   getSession, 
   listRecentSessions, 
   getModelStatus, 
@@ -18,6 +19,10 @@ import {
 export const rebootAPI = {
   async uploadPCBImage(file: File, condition: string = 'healthy', boardType: string = 'arduino_uno'): Promise<PatientData> {
     return (await scanBoard(file, boardType, condition)) as PatientData;
+  },
+
+  async scanSamplePCB(condition: string = 'power_failure', boardType: string = 'arduino_uno'): Promise<PatientData> {
+    return (await scanSampleBoard(boardType, condition)) as PatientData;
   },
 
   async scanPresetBoard(condition: string = 'healthy', boardType: string = 'arduino_uno'): Promise<PatientData> {

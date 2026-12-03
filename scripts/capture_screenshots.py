@@ -8,108 +8,102 @@ os.makedirs(SCREENSHOTS_DIR, exist_ok=True)
 def run():
     print(f"[capture] Output directory: {SCREENSHOTS_DIR}")
     with sync_playwright() as p:
-        # Launch using installed system Chrome or Edge
         browser = None
         for channel in ["chrome", "msedge"]:
             try:
-                print(f"[capture] Attempting to launch browser via channel: {channel}")
                 browser = p.chromium.launch(channel=channel, headless=True)
                 break
-            except Exception as e:
-                print(f"[capture] Channel {channel} failed: {e}")
-        
+            except Exception:
+                pass
         if not browser:
-            print("[capture] Fallback: Launching bundled chromium")
             browser = p.chromium.launch(headless=True)
 
         context = browser.new_context(viewport={"width": 1920, "height": 1080}, device_scale_factor=1.5)
         page = context.new_page()
 
+        # Track console/page errors to guarantee zero runtime errors
+        errors = []
+        page.on("pageerror", lambda err: errors.append(str(err)))
+
         # 1. Landing Hero
-        print("[capture] Loading Landing page...")
+        print("[capture] 1/8 Landing Hero...")
         page.goto("http://localhost:5173", wait_until="networkidle")
         time.sleep(2)
-        p1 = os.path.join(SCREENSHOTS_DIR, "01_landing_hero.png")
-        page.screenshot(path=p1)
-        print(f"[capture] Saved {p1}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "01_landing_hero.png"))
 
         # 2. Landing Technology & Impact
-        print("[capture] Scrolling to Technology and SDG Impact...")
+        print("[capture] 2/8 Landing Architecture...")
         tech_elem = page.locator("#technology")
         if tech_elem.count() > 0:
             tech_elem.scroll_into_view_if_needed()
             time.sleep(1.5)
-        p2 = os.path.join(SCREENSHOTS_DIR, "02_landing_technology.png")
-        page.screenshot(path=p2)
-        print(f"[capture] Saved {p2}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "02_landing_technology.png"))
 
         # 3. Diagnostic Command Center: Admission
-        print("[capture] Loading Diagnostic Command Center (/analysis)...")
+        print("[capture] 3/8 Patient Admission...")
         page.goto("http://localhost:5173/analysis", wait_until="networkidle")
         time.sleep(2)
-        p3 = os.path.join(SCREENSHOTS_DIR, "03_patient_admission.png")
-        page.screenshot(path=p3)
-        print(f"[capture] Saved {p3}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "03_patient_admission.png"))
 
-        # 4. Trigger Quick Preset Triage: Arduino Uno (Power Sag)
-        print("[capture] Triggering Arduino Uno (Power Sag) triage preset...")
-        preset_btn = page.locator("text='Arduino Uno (Power Sag)'")
-        if preset_btn.count() > 0:
-            preset_btn.first.click()
+        # 4. Trigger Live YOLOv8 Sample Scan (with fallback to preset)
+        print("[capture] 4/8 Running Live YOLOv8 Sample Scan...")
+        sample_btn = page.locator("button:has-text('Run Live YOLOv8 Sample Scan')")
+        if sample_btn.count() > 0:
+            sample_btn.first.click()
+            # Wait for YOLO + RapidOCR response and phase transition
+            page.wait_for_selector("#phase-intelligence h2", timeout=120000)
             time.sleep(2)
+        else:
+            preset_btn = page.locator("text='Arduino Uno (Power Sag)'")
+            if preset_btn.count() > 0:
+                preset_btn.first.click()
+                time.sleep(2)
 
-        # 5. Component Intelligence & OCR Markings
-        print("[capture] Switching to Components & OCR tab...")
+        # Component Intelligence & OCR
         comp_tab = page.locator("button:has-text('Components & OCR')")
         if comp_tab.count() > 0:
             comp_tab.first.click()
             time.sleep(1.5)
-        p4 = os.path.join(SCREENSHOTS_DIR, "04_component_intelligence.png")
-        page.screenshot(path=p4)
-        print(f"[capture] Saved {p4}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "04_component_intelligence.png"))
 
-        # 6. Digital Twin & HIL Telemetry
-        print("[capture] Switching to Digital Twin & HIL tab...")
+        # 5. Digital Twin & HIL Telemetry
+        print("[capture] 5/8 Digital Twin & HIL...")
         twin_tab = page.locator("button:has-text('Digital Twin & HIL')")
         if twin_tab.count() > 0:
             twin_tab.first.click()
             time.sleep(2)
-        p5 = os.path.join(SCREENSHOTS_DIR, "05_digital_twin_and_hil.png")
-        page.screenshot(path=p5)
-        print(f"[capture] Saved {p5}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "05_digital_twin_and_hil.png"))
 
-        # 7. Clinical Triage & Cascading Risk
-        print("[capture] Switching to Diagnostic Triage tab...")
+        # 6. Clinical Triage & Vitals
+        print("[capture] 6/8 Clinical Triage...")
         triage_tab = page.locator("button:has-text('Diagnostic Triage')")
         if triage_tab.count() > 0:
             triage_tab.first.click()
             time.sleep(1.5)
-        p6 = os.path.join(SCREENSHOTS_DIR, "06_clinical_triage.png")
-        page.screenshot(path=p6)
-        print(f"[capture] Saved {p6}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "06_clinical_triage.png"))
 
-        # 8. Surgery & Rework Protocol
-        print("[capture] Switching to Surgery & Rework tab...")
+        # 7. Surgery & Rework Protocol
+        print("[capture] 7/8 Hardware Surgery...")
         surgery_tab = page.locator("button:has-text('Surgery & Rework')")
         if surgery_tab.count() > 0:
             surgery_tab.first.click()
             time.sleep(1.5)
-        p7 = os.path.join(SCREENSHOTS_DIR, "07_hardware_surgery.png")
-        page.screenshot(path=p7)
-        print(f"[capture] Saved {p7}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "07_hardware_surgery.png"))
 
-        # 9. Second Life & Circular Valuation
-        print("[capture] Switching to Second Life tab...")
+        # 8. Second Life & Circular Valuation
+        print("[capture] 8/8 Second Life Valuation...")
         second_life_tab = page.locator("button:has-text('Second Life')")
         if second_life_tab.count() > 0:
             second_life_tab.first.click()
             time.sleep(1.5)
-        p8 = os.path.join(SCREENSHOTS_DIR, "08_second_life_valuation.png")
-        page.screenshot(path=p8)
-        print(f"[capture] Saved {p8}")
+        page.screenshot(path=os.path.join(SCREENSHOTS_DIR, "08_second_life_valuation.png"))
 
         browser.close()
-        print("[capture] All screenshots captured successfully!")
+        if errors:
+            print(f"[capture] WARNING - Page errors detected: {errors}")
+        else:
+            print("[capture] Zero page runtime errors detected!")
+        print("[capture] All 8 screenshots captured successfully!")
 
 if __name__ == "__main__":
     run()

@@ -9,6 +9,8 @@ export default {
       colors: {
         background: '#050816',
         primary: '#00e5ff',
+        ai: '#38bdf8',
+        medical: '#f43f5e',
         success: '#39ff14',
         warning: '#ffaa00',
         critical: '#ff003c',

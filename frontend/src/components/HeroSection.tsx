@@ -23,7 +23,7 @@ export default function HeroSection() {
             className="text-5xl md:text-7xl font-bold tracking-tight mb-8 leading-tight font-sans text-white drop-shadow-lg"
           >
             Don't declare electronics dead.<br/>
-            <span className="text-primary bg-clip-text text-transparent bg-gradient-to-r from-primary via-white to-ai drop-shadow-none">Give them a second opinion.</span>
+            <span className="bg-clip-text text-transparent bg-gradient-to-r from-primary via-cyan-200 to-emerald-400">Give them a second opinion.</span>
           </motion.h1>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}

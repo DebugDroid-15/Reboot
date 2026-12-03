@@ -45,7 +45,7 @@ export default function VitalsMonitor() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
                 {/* Main Life Index Gauge */}
                 <div className="flex flex-col items-center justify-center p-8 bg-black/60 border border-primary/20 rounded-2xl w-full max-w-[280px] h-[280px] mx-auto relative shadow-[inset_0_0_30px_rgba(0,229,255,0.15)]">
-                    <svg className="absolute inset-0 w-full h-full transform -rotate-90 p-4">
+                    <svg viewBox="0 0 240 240" className="absolute inset-0 w-full h-full transform -rotate-90 p-4">
                         <circle cx="120" cy="120" r="95" stroke="rgba(255,255,255,0.06)" strokeWidth="10" fill="none" />
                         <circle 
                             cx="120" 

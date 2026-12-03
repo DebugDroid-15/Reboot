@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDemo } from '../demo/DemoController';
 import type { DemoPhase } from '../demo/demoEngine';
 import { exportElectronicMedicalRecord } from '../services/exportPDF';
+import { getModelStatus } from '../services/api';
 import Navbar from '../components/Navbar';
 import PatientAdmission from '../modules/analysis/admission/PatientAdmission';
 import VisionScanner from '../modules/analysis/scanner/VisionScanner';
@@ -14,27 +15,46 @@ import SurgeryPlan from '../modules/analysis/recovery/SurgeryPlan';
 import FutureEngine from '../modules/analysis/secondLife/FutureEngine';
 import { 
   Play, RotateCcw, Download, Cpu, Activity, Wrench, 
-  Sparkles, Network, FileText, ScanLine, LayoutGrid
+  Sparkles, Network, FileText, ScanLine, LayoutGrid, CheckCircle2
 } from 'lucide-react';
 
-const PHASE_TABS: Array<{ id: DemoPhase; label: string; icon: any }> = [
-  { id: 'IDLE', label: 'Admission', icon: Cpu },
-  { id: 'SCANNING', label: 'Optical Scan', icon: ScanLine },
-  { id: 'INTELLIGENCE', label: 'Components & OCR', icon: LayoutGrid },
-  { id: 'DIGITAL_TWIN', label: 'Digital Twin & HIL', icon: Network },
-  { id: 'VITALS', label: 'Vitals & ELI', icon: Activity },
-  { id: 'DIAGNOSIS', label: 'Diagnostic Triage', icon: FileText },
-  { id: 'SURGERY', label: 'Surgery & Rework', icon: Wrench },
-  { id: 'SECOND_LIFE', label: 'Second Life', icon: Sparkles },
+const PHASE_TABS: Array<{ id: DemoPhase; label: string; icon: any; targetId: string }> = [
+  { id: 'IDLE', label: 'Admission', icon: Cpu, targetId: 'phase-admission' },
+  { id: 'SCANNING', label: 'Optical Scan', icon: ScanLine, targetId: 'phase-scanning' },
+  { id: 'INTELLIGENCE', label: 'Components & OCR', icon: LayoutGrid, targetId: 'phase-intelligence' },
+  { id: 'DIGITAL_TWIN', label: 'Digital Twin & HIL', icon: Network, targetId: 'phase-digital-twin' },
+  { id: 'VITALS', label: 'Vitals & ELI', icon: Activity, targetId: 'phase-vitals' },
+  { id: 'DIAGNOSIS', label: 'Diagnostic Triage', icon: FileText, targetId: 'phase-diagnosis' },
+  { id: 'SURGERY', label: 'Surgery & Rework', icon: Wrench, targetId: 'phase-surgery' },
+  { id: 'SECOND_LIFE', label: 'Second Life', icon: Sparkles, targetId: 'phase-second-life' },
 ];
 
 export default function Analysis() {
   const { data, phase, jumpToPhase, startPresentation, stopDemo } = useDemo();
   const [twinView, setTwinView] = useState<'both' | 'graph' | 'telemetry'>('both');
+  const [modelStatus, setModelStatus] = useState<{ model_available: boolean; rapid_ocr_available: boolean } | null>(null);
+
+  useEffect(() => {
+    getModelStatus()
+      .then((res) => setModelStatus(res))
+      .catch(() => setModelStatus(null));
+  }, []);
+
+  const handlePhaseClick = (tab: typeof PHASE_TABS[number]) => {
+    jumpToPhase(tab.id);
+    setTimeout(() => {
+      const el = document.getElementById(tab.targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 120);
+  };
 
   const handleExport = async () => {
     await exportElectronicMedicalRecord(data as any, 'analysis-page');
   };
+
+  const showDigitalTwin = ['DIGITAL_TWIN', 'VITALS', 'DIAGNOSIS', 'SURGERY', 'SECOND_LIFE', 'COMPLETE'].includes(phase);
 
   return (
     <div className="min-h-screen bg-background text-white font-sans selection:bg-primary/30 pb-32">
@@ -55,7 +75,7 @@ export default function Analysis() {
                 <h1 className="text-2xl sm:text-3xl font-black tracking-widest uppercase text-transparent bg-clip-text bg-gradient-to-r from-white via-primary to-gray-400">
                     Diagnostic Command Center
                 </h1>
-                <div className="flex items-center gap-3 mt-1">
+                <div className="flex flex-wrap items-center gap-3 mt-1">
                   <span className="text-primary font-mono text-xs uppercase">
                     Active Patient: <strong className="text-white">{data.patientId}</strong> ({data.boardName})
                   </span>
@@ -63,6 +83,15 @@ export default function Analysis() {
                   <span className="text-xs font-mono text-emerald-400">
                     Status: {data.status}
                   </span>
+                  {modelStatus && (
+                    <>
+                      <span className="text-gray-500">•</span>
+                      <span className="inline-flex items-center gap-1 text-[11px] font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-500/30 px-2 py-0.5 rounded">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                        {modelStatus.model_available ? 'YOLOv8 Ready' : 'Profile Mode'} • {modelStatus.rapid_ocr_available ? 'RapidOCR Active' : 'OCR Fallback'}
+                      </span>
+                    </>
+                  )}
                 </div>
             </div>
 
@@ -94,15 +123,15 @@ export default function Analysis() {
         </header>
 
         {/* Interactive Phase Stepper / Jump Navigation */}
-        <nav aria-label="Diagnostic Phases" className="overflow-x-auto pb-2 custom-scrollbar">
-          <div className="flex items-center gap-1.5 min-w-max bg-black/60 p-1.5 rounded-lg border border-gray-800">
+        <nav aria-label="Diagnostic Phases" className="overflow-x-auto pb-2 custom-scrollbar sticky top-20 z-30">
+          <div className="flex items-center gap-1.5 min-w-max bg-black/85 backdrop-blur-md p-1.5 rounded-lg border border-gray-800 shadow-lg">
             {PHASE_TABS.map((tab) => {
               const Icon = tab.icon;
               const isCurrent = phase === tab.id;
               return (
                 <button
                   key={tab.id}
-                  onClick={() => jumpToPhase(tab.id)}
+                  onClick={() => handlePhaseClick(tab)}
                   className={`flex items-center gap-2 px-3 py-2 rounded text-xs font-mono tracking-wider transition-all ${
                     isCurrent
                       ? 'bg-primary text-black font-bold shadow-[0_0_15px_rgba(0,229,255,0.4)]'
@@ -118,62 +147,72 @@ export default function Analysis() {
         </nav>
 
         {/* Phase 1 & 2: Admission & Scanning */}
-        {phase === 'IDLE' ? (
+        <section id="phase-admission" className="scroll-mt-36">
           <PatientAdmission />
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <PatientAdmission />
-              <VisionScanner />
-          </div>
-        )}
+        </section>
+        <section id="phase-scanning" className="scroll-mt-36">
+          <VisionScanner />
+        </section>
 
         {/* Phase 3: PCB Component Intelligence & OCR Markings */}
-        <PCBIntelligence />
+        <section id="phase-intelligence" className="scroll-mt-36">
+          <PCBIntelligence />
+        </section>
 
         {/* Phase 4: Digital Twin Graph & Structural Hardware-in-the-Loop Telemetry */}
-        <div className="space-y-4">
-          <div className="flex justify-end gap-2 text-xs font-mono">
-            <span className="text-gray-400 self-center uppercase text-[10px] tracking-wider mr-2">Digital Twin View:</span>
-            <button
-              onClick={() => setTwinView('both')}
-              className={`px-2.5 py-1 rounded border ${twinView === 'both' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
-            >
-              Unified Stack
-            </button>
-            <button
-              onClick={() => setTwinView('graph')}
-              className={`px-2.5 py-1 rounded border ${twinView === 'graph' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
-            >
-              Graph Only
-            </button>
-            <button
-              onClick={() => setTwinView('telemetry')}
-              className={`px-2.5 py-1 rounded border ${twinView === 'telemetry' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
-            >
-              System Map & HIL
-            </button>
-          </div>
+        {showDigitalTwin && (
+          <section id="phase-digital-twin" className="space-y-4 scroll-mt-36">
+            <div className="flex justify-end gap-2 text-xs font-mono">
+              <span className="text-gray-400 self-center uppercase text-[10px] tracking-wider mr-2">Digital Twin View:</span>
+              <button
+                onClick={() => setTwinView('both')}
+                className={`px-2.5 py-1 rounded border ${twinView === 'both' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
+              >
+                Unified Stack
+              </button>
+              <button
+                onClick={() => setTwinView('graph')}
+                className={`px-2.5 py-1 rounded border ${twinView === 'graph' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
+              >
+                Graph Only
+              </button>
+              <button
+                onClick={() => setTwinView('telemetry')}
+                className={`px-2.5 py-1 rounded border ${twinView === 'telemetry' ? 'border-primary bg-primary/20 text-white' : 'border-gray-800 text-gray-400'}`}
+              >
+                System Map & HIL
+              </button>
+            </div>
 
-          {(twinView === 'both' || twinView === 'graph') && (
-            <DigitalTwinGraph />
-          )}
+            {(twinView === 'both' || twinView === 'graph') && (
+              <DigitalTwinGraph />
+            )}
 
-          {(twinView === 'both' || twinView === 'telemetry') && (
-            <SystemMap />
-          )}
-        </div>
+            {(twinView === 'both' || twinView === 'telemetry') && (
+              <SystemMap />
+            )}
+          </section>
+        )}
 
         {/* Phase 5: Vitals Monitor & Electronic Life Index */}
-        <VitalsMonitor />
+        <section id="phase-vitals" className="scroll-mt-36">
+          <VitalsMonitor />
+        </section>
 
         {/* Phase 6 & 7: Clinical Diagnosis & Hardware Surgery */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <section id="phase-diagnosis" className="scroll-mt-36">
             <MedicalReport />
+          </section>
+          <section id="phase-surgery" className="scroll-mt-36">
             <SurgeryPlan />
+          </section>
         </div>
 
         {/* Phase 8: Second Life & Circular Valuation */}
-        <FutureEngine />
+        <section id="phase-second-life" className="scroll-mt-36">
+          <FutureEngine />
+        </section>
 
       </main>
     </div>

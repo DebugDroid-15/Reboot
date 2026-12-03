@@ -36,7 +36,7 @@ export default function VisionScanner() {
     return (
         <motion.div 
             initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}
-            className={`glass-panel p-8 border ${isActive ? 'border-primary shadow-[0_0_20px_rgba(0,229,255,0.3)]' : 'border-success/50 bg-success/5'}`}
+            className={`glass-panel p-8 border ${isActive ? 'border-primary shadow-[0_0_20px_rgba(0,229,255,0.3)]' : 'border-success/50 bg-success/5'} col-span-full`}
         >
             <div className="flex items-center gap-4 mb-6 border-b border-white/10 pb-4">
                 <ScanLine className={`w-6 h-6 ${isActive ? 'text-primary animate-pulse' : 'text-success'}`} />

@@ -23,8 +23,6 @@ export default function DigitalTwinGraph() {
   const isVisible = ['DIGITAL_TWIN', 'VITALS', 'DIAGNOSIS', 'SURGERY', 'SECOND_LIFE', 'COMPLETE'].includes(phase);
   const isActive = phase === 'DIGITAL_TWIN';
 
-  if (!isVisible) return null;
-
   const { nodes, edges } = useMemo(() => {
     const n: Node[] = [];
     const e: Edge[] = [];
@@ -32,8 +30,8 @@ export default function DigitalTwinGraph() {
     n.push({
       id: 'board',
       type: 'board',
-      position: { x: 400, y: 100 },
-      data: { label: 'Arduino UNO R3', status: 'Healthy' },
+      position: { x: 400, y: 80 },
+      data: { label: data.boardName || 'Target PCB', status: data.status || 'Analyzed' },
     });
     // subsystem nodes
     const subsystems = data.subsystems || [];
@@ -42,7 +40,7 @@ export default function DigitalTwinGraph() {
       n.push({
         id: sysId,
         type: 'subsystem',
-        position: { x: 150 + idx * 220, y: 300 },
+        position: { x: 100 + idx * 230, y: 240 },
         data: { label: sys.name, status: sys.status, components: sys.components },
       });
       e.push({ id: `e-board-${sysId}`, source: 'board', target: sysId, animated: true, style: { stroke: '#00e5ff', strokeWidth: 2 } });
@@ -52,14 +50,14 @@ export default function DigitalTwinGraph() {
         n.push({
           id: compId,
           type: 'component',
-          position: { x: 150 + idx * 220 + (cIdx % 3) * 80 - 80, y: 420 + Math.floor(cIdx / 3) * 60 },
+          position: { x: 80 + idx * 230 + (cIdx % 2) * 110, y: 360 + Math.floor(cIdx / 2) * 55 },
           data: { label: compName, subsystem: sys.name },
         });
         e.push({ id: `e-${sysId}-${compId}`, source: sysId, target: compId, style: { stroke: '#444', strokeWidth: 1 } });
       });
     });
     return { nodes: n, edges: e };
-  }, [data.subsystems]);
+  }, [data.subsystems, data.boardName, data.status]);
 
   const nodeTypes: NodeTypes = useMemo(() => ({
     board: ({ data }) => (
@@ -88,17 +86,19 @@ export default function DigitalTwinGraph() {
     ),
   }), []);
 
+  if (!isVisible) return null;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className={`glass-panel p-6 border ${isActive ? 'border-primary shadow-[0_0_20px_rgba(0,229,255,0.3)]' : 'border-gray-800'} col-span-full h-[500px]`}
+      className={`glass-panel p-6 border ${isActive ? 'border-primary shadow-[0_0_20px_rgba(0,229,255,0.3)]' : 'border-gray-800'} col-span-full h-[520px] flex flex-col`}
     >
-      <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-4">
+      <div className="flex justify-between items-center mb-4 border-b border-white/10 pb-4 shrink-0">
         <h2 className="text-xl font-mono text-white tracking-widest uppercase">Digital Twin Network</h2>
         <span className="text-primary font-mono text-sm uppercase animate-pulse">Live Topology</span>
       </div>
-      <div className="w-full h-full">
+      <div className="w-full flex-1 min-h-[380px]">
         <ReactFlow
           nodes={nodes}
           edges={edges}

@@ -42,11 +42,50 @@ export default function PCBIntelligence() {
                 <div className="lg:col-span-2 relative bg-black border border-gray-800 rounded flex items-center justify-center min-h-[400px] overflow-hidden group">
                     <div className="absolute inset-0 bg-[linear-gradient(to_right,#00e5ff10_1px,transparent_1px),linear-gradient(to_bottom,#00e5ff10_1px,transparent_1px)] bg-[size:40px_40px]"></div>
                     <div className="relative z-10 w-full h-full p-4 flex items-center justify-center">
-                        <div className="w-full h-full max-w-2xl bg-gray-900 border border-gray-700 relative overflow-hidden flex items-center justify-center">
+                        <div className="w-full h-full max-w-2xl bg-gray-950/90 border border-gray-700/80 relative overflow-hidden flex items-center justify-center rounded-lg">
                             {displayImage ? (
                                 <img src={displayImage} alt="PCB Analysis" className="max-w-full max-h-[500px] object-contain" />
                             ) : (
-                                <span className="text-gray-500 font-mono">No Image Uploaded</span>
+                                <div className="w-full h-full p-6 flex flex-col justify-between bg-[radial-gradient(circle_at_center,rgba(0,229,255,0.08),transparent_70%)]">
+                                    <div className="flex justify-between items-center border-b border-primary/20 pb-2">
+                                        <span className="text-[11px] font-mono text-primary uppercase tracking-widest">
+                                            Interactive PCB Schematic Blueprint • {data.boardName}
+                                        </span>
+                                        <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded">
+                                            PROFILE MAPPED
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4">
+                                        {data.components.slice(0, 6).map((c, cIdx) => {
+                                            const isCrit = c.status === 'Critical';
+                                            const isWarn = c.status === 'Warning';
+                                            return (
+                                                <div
+                                                    key={cIdx}
+                                                    onClick={() => datasheets[c.name] && setSelectedMpn(c.name)}
+                                                    className={`p-3 rounded border font-mono text-xs transition-all cursor-pointer ${
+                                                        isCrit
+                                                            ? 'bg-rose-950/30 border-rose-500/50 text-rose-200 shadow-[0_0_15px_rgba(244,63,94,0.2)]'
+                                                            : isWarn
+                                                            ? 'bg-amber-950/30 border-amber-500/50 text-amber-200'
+                                                            : 'bg-black/70 border-primary/30 text-gray-200 hover:border-primary'
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center justify-between mb-1">
+                                                        <span className="text-[10px] text-primary font-bold">{c.reference_designator || `U${cIdx + 1}`}</span>
+                                                        <span className={`w-2 h-2 rounded-full ${isCrit ? 'bg-rose-500 animate-ping' : isWarn ? 'bg-amber-400' : 'bg-emerald-400'}`} />
+                                                    </div>
+                                                    <div className="font-bold text-white truncate">{c.name}</div>
+                                                    <div className="text-[10px] text-gray-400 truncate">{c.package_type || c.type}</div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                    <div className="text-[10px] font-mono text-gray-400 flex justify-between items-center border-t border-gray-800 pt-2">
+                                        <span>Bench Preset Mode (Upload or run Live Sample Scan for pixel HUD)</span>
+                                        <span className="text-primary">{data.components.length} Nodes Mapped</span>
+                                    </div>
+                                </div>
                             )}
                         </div>
                     </div>
@@ -106,7 +145,13 @@ export default function PCBIntelligence() {
                                 </div>
                                 <div className="flex justify-between text-xs mb-1">
                                     <span className="text-gray-500">Subsystem:</span>
-                                    <span className="text-gray-300">{comp.subsystem || 'Unknown'}</span>
+                                    <span className="text-gray-300">
+                                        {comp.subsystem || (
+                                            comp.type === 'LDO' || comp.type === 'Passive' ? 'Power' :
+                                            comp.type === 'MCU' || comp.type === 'Oscillator' ? 'Processing' :
+                                            comp.type === 'Interface' || comp.type === 'USB-UART' ? 'Communication' : 'I/O'
+                                        )}
+                                    </span>
                                 </div>
                                 {comp.evidence_source && (
                                     <div className="flex justify-between text-[11px] mb-1">

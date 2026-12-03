@@ -40,7 +40,13 @@ class PCBMarkingAnalyzer:
             return []
 
         try:
-            out = self.ocr_engine(image)
+            h, w = image.shape[:2]
+            if w > 480:
+                scale = 480.0 / w
+                ocr_img = cv2.resize(image, (480, int(h * scale)), interpolation=cv2.INTER_AREA)
+            else:
+                ocr_img = image
+            out = self.ocr_engine(ocr_img, use_cls=False)
             if not out or not hasattr(out, "boxes") or out.boxes is None:
                 return []
 
@@ -85,16 +91,16 @@ class PCBMarkingAnalyzer:
         conf = 0
         engine_name = "Morphological Heuristic"
 
-        # If RapidOCR available, only run neural OCR on significant IC/MCU packages where markings physically exist
-        # Small passives (resistors/capacitors) are covered by full-board silkscreen OCR
-        is_large_ic = ("IC" in comp_type.upper() or "MCU" in comp_type.upper() or "SOC" in comp_type.upper()) and (w >= 50 and h >= 25)
+        # If RapidOCR available, only run neural OCR on very large primary MCU packages where laser etchings are legible
+        # Keeps live scan latency under ~2 seconds on CPU
+        is_large_ic = ("IC" in comp_type.upper() or "MCU" in comp_type.upper() or "SOC" in comp_type.upper()) and (w >= 140 and h >= 90)
         if self.rapid_ocr_available and is_large_ic:
             try:
                 # Upscale package crop for neural OCR legibility
-                scale = max(1, min(3, int(150 / max(w, h))))
+                scale = max(1, min(2, int(128 / max(w, h))))
                 scaled_roi = cv2.resize(roi, (w * scale, h * scale), interpolation=cv2.INTER_CUBIC) if scale > 1 else roi
                 
-                out = self.ocr_engine(scaled_roi)
+                out = self.ocr_engine(scaled_roi, use_cls=False)
                 if out and hasattr(out, "txts") and out.txts:
                     raw_text = " ".join([str(t).strip() for t in out.txts if str(t).strip()])
                     scores = getattr(out, "scores", []) or []

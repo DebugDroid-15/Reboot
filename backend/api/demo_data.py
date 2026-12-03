@@ -1,15 +1,17 @@
+import copy
+
 DEMO_BOARDS = {
     "arduino_uno_healthy": {
         "patientId": "RB-001",
         "boardName": "Arduino Uno R3",
         "status": "Awaiting Diagnosis",
         "components": [
-            {"type": "MCU", "name": "ATmega328P", "confidence": 98, "role": "Processing Unit", "status": "Healthy"},
-            {"type": "LDO", "name": "AMS1117-5.0", "confidence": 96, "role": "Power Regulation", "status": "Healthy"},
-            {"type": "Interface", "name": "ATmega16U2", "confidence": 94, "role": "USB Communication", "status": "Healthy"},
-            {"type": "Oscillator", "name": "16MHz Crystal", "confidence": 99, "role": "Timing", "status": "Healthy"},
-            {"type": "Passive", "name": "Capacitor Network", "confidence": 95, "role": "Power Filtering", "status": "Healthy"},
-            {"type": "Connector", "name": "Header Pins", "confidence": 97, "role": "I/O", "status": "Healthy"}
+            {"type": "MCU", "name": "ATmega328P", "confidence": 98, "role": "Processing Unit", "subsystem": "Processing", "package_type": "DIP-28 / TQFP-32", "reference_designator": "U1", "evidence_source": "RE-ECD + Profile", "status": "Healthy"},
+            {"type": "LDO", "name": "AMS1117-5.0", "confidence": 96, "role": "Power Regulation", "subsystem": "Power", "package_type": "SOT-223", "reference_designator": "U2", "evidence_source": "RE-ECD + Profile", "status": "Healthy"},
+            {"type": "Interface", "name": "ATmega16U2", "confidence": 94, "role": "USB Communication", "subsystem": "Communication", "package_type": "QFN-32", "reference_designator": "U3", "evidence_source": "RE-ECD + Profile", "status": "Healthy"},
+            {"type": "Oscillator", "name": "16MHz Crystal", "confidence": 99, "role": "Timing", "subsystem": "Processing", "package_type": "HC-49S", "reference_designator": "Y1", "evidence_source": "RE-ECD + Profile", "status": "Healthy"},
+            {"type": "Passive", "name": "Capacitor Network", "confidence": 95, "role": "Power Filtering", "subsystem": "Power", "package_type": "SMD Electrolytic", "reference_designator": "PC1", "evidence_source": "Visual Geometry", "status": "Healthy"},
+            {"type": "Connector", "name": "Header Pins", "confidence": 97, "role": "I/O", "subsystem": "I/O", "package_type": "2.54mm Pin Header", "reference_designator": "J1", "evidence_source": "Visual Geometry", "status": "Healthy"}
         ],
         "totalComponents": 38,
         "subsystems": [
@@ -292,20 +294,59 @@ def get_demo_board(board_type: str, condition: str = "healthy"):
     clean_cond = condition.lower()
     if clean_cond in ["damaged", "power_failure", "failure"]:
         clean_cond = "power_failure"
-    elif clean_cond in ["degraded", "firmware_corrupt"]:
-        clean_cond = "firmware_corrupt"
-    elif clean_cond in ["critical", "unknown_fault"]:
-        clean_cond = "unknown_fault"
+    elif clean_cond in ["comm_failure", "usb_failure", "serial_failure"]:
+        clean_cond = "comm_failure"
+    elif clean_cond in ["degraded", "firmware_corrupt", "aging"]:
+        clean_cond = "degraded"
+    elif clean_cond in ["critical", "unknown_fault", "unknown"]:
+        clean_cond = "unknown"
     else:
         clean_cond = "healthy"
         
     key = f"{board_type}_{clean_cond}"
+    selected = None
     if key in DEMO_BOARDS:
-        return DEMO_BOARDS[key].copy()
-    
-    # Fallback to general condition pattern
-    for k in DEMO_BOARDS:
-        if clean_cond in k:
-            return DEMO_BOARDS[k].copy()
-            
-    return DEMO_BOARDS["arduino_uno_healthy"].copy()
+        selected = copy.deepcopy(DEMO_BOARDS[key])
+    else:
+        for k in DEMO_BOARDS:
+            if clean_cond in k:
+                selected = copy.deepcopy(DEMO_BOARDS[k])
+                break
+    if selected is None:
+        selected = copy.deepcopy(DEMO_BOARDS["arduino_uno_healthy"])
+
+    # Enrich subsystem/package metadata if missing
+    type_to_sub = {
+        "MCU": "Processing",
+        "Oscillator": "Processing",
+        "LDO": "Power",
+        "Passive": "Power",
+        "Interface": "Communication",
+        "Connector": "I/O"
+    }
+    for comp in selected.get("components", []):
+        if not comp.get("subsystem"):
+            comp["subsystem"] = type_to_sub.get(comp.get("type", ""), "System")
+        if not comp.get("evidence_source"):
+            comp["evidence_source"] = "RE-ECD + Profile"
+
+    # Customize board metadata for non-Uno targets
+    board_meta = {
+        "arduino_mega": ("Arduino Mega 2560 R3", "RB-MEGA"),
+        "esp32_devkit": ("ESP32 DevKit V1", "RB-ESP32"),
+        "raspberry_pi_pico": ("Raspberry Pi Pico", "RB-PICO"),
+    }
+    if board_type in board_meta:
+        b_name, pid_prefix = board_meta[board_type]
+        selected["boardName"] = b_name
+        selected["patientId"] = f"{pid_prefix}-{clean_cond[:3].upper()}"
+        if board_type == "esp32_devkit":
+            for comp in selected.get("components", []):
+                if comp.get("name") == "ATmega328P":
+                    comp["name"] = "ESP32-WROOM-32"
+                elif comp.get("name") == "AMS1117-5.0":
+                    comp["name"] = "AMS1117-3.3"
+                elif comp.get("name") == "ATmega16U2":
+                    comp["name"] = "CP2102"
+
+    return selected

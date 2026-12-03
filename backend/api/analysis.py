@@ -132,7 +132,18 @@ async def scan_board(
             patient_data["status"] = "Analyzed" if health_results["lifeIndex"] > 50 else "Critical"
 
             # 6. Full-Board Silkscreen Neural OCR & Circuit Understanding
-            ocr_elements = detector.identifier.marking_analyzer.extract_full_board_text(annotated_img)
+            # Decode clean unannotated image so OCR reads actual PCB silkscreen instead of YOLO HUD labels
+            raw_np = np.frombuffer(contents, np.uint8)
+            clean_img = cv2.imdecode(raw_np, cv2.IMREAD_COLOR)
+            ocr_target = clean_img if clean_img is not None else annotated_img
+            try:
+                ocr_elements = await asyncio.wait_for(
+                    asyncio.to_thread(detector.identifier.marking_analyzer.extract_full_board_text, ocr_target),
+                    timeout=4.0
+                )
+            except asyncio.TimeoutError:
+                print("[scan_board] Full-board RapidOCR exceeded 4.0s budget; continuing with component-level markings.")
+                ocr_elements = []
             circuit_res = circuit_engine.analyze_circuit(
                 components=detections,
                 ocr_texts=ocr_elements,
@@ -212,6 +223,27 @@ async def scan_board(
     # Cache session in-memory
     _ACTIVE_SESSIONS[patient_data["patientId"]] = patient_data
     return patient_data
+
+@router.post("/scan-sample", response_model=ElectronicPatient)
+async def scan_sample_board(
+    board_type: str = Form("arduino_uno"),
+    condition: str = Form("power_failure")
+):
+    """
+    Runs live YOLOv8 + RapidOCR optical pipeline against the bundled sample PCB (test_board.jpg)
+    for instant, reproducible live hardware demonstrations.
+    """
+    sample_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../test_board.jpg"))
+    if not os.path.exists(sample_path):
+        raise HTTPException(status_code=404, detail="Sample PCB image (test_board.jpg) not found.")
+
+    class SampleUpload:
+        filename = "test_board.jpg"
+        async def read(self):
+            with open(sample_path, "rb") as f:
+                return f.read()
+
+    return await scan_board(file=SampleUpload(), board_type=board_type, condition=condition)
 
 @router.get("/sessions")
 async def list_recent_sessions():

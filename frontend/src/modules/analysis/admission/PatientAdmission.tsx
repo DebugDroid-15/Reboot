@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useDemo } from '../../../demo/DemoController';
-import { Upload, Cpu, Zap, Radio, AlertOctagon, History, PlayCircle, Loader2 } from 'lucide-react';
+import { Upload, Cpu, Zap, Radio, AlertOctagon, History, PlayCircle, Loader2, ScanLine } from 'lucide-react';
 import { rebootAPI } from '../../../services/rebootAPI';
 
 const CONDITIONS = [
@@ -67,6 +67,20 @@ export default function PatientAdmission() {
         }
     };
 
+    const handleSampleLiveScan = async () => {
+        setLoading(true);
+        try {
+            const result = await rebootAPI.scanSamplePCB(condition, 'arduino_uno');
+            setData(result);
+            startDemo((result as any).processed_image_base64);
+            jumpToPhase('INTELLIGENCE');
+        } catch (error) {
+            console.error("Failed to run live sample scan:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleResumeSession = async (patientId: string) => {
         setLoading(true);
         try {
@@ -100,9 +114,20 @@ export default function PatientAdmission() {
 
             {/* Quick Load Presets */}
             <div className="mb-8">
-                <div className="flex items-center gap-2 mb-3">
-                    <PlayCircle className="w-4 h-4 text-primary" />
-                    <h3 className="text-xs font-mono text-gray-300 uppercase tracking-wider">Quick Bench Triage Presets</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex items-center gap-2">
+                        <PlayCircle className="w-4 h-4 text-primary" />
+                        <h3 className="text-xs font-mono text-gray-300 uppercase tracking-wider">Quick Bench Triage Presets</h3>
+                    </div>
+                    <button
+                        type="button"
+                        disabled={loading}
+                        onClick={handleSampleLiveScan}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary/15 border border-primary/50 text-primary hover:bg-primary hover:text-black font-mono text-xs font-bold transition-all shadow-[0_0_15px_rgba(0,229,255,0.2)] cursor-pointer"
+                    >
+                        <ScanLine className="w-3.5 h-3.5" />
+                        Run Live YOLOv8 Sample Scan
+                    </button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                     {PRESETS.map((p, pIdx) => {

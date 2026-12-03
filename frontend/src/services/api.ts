@@ -29,6 +29,24 @@ export async function scanBoard(
   return response.json();
 }
 
+export async function scanSampleBoard(
+  board_type: string = 'arduino_uno',
+  condition: string = 'power_failure'
+): Promise<ElectronicPatient> {
+  const formData = new FormData();
+  formData.append('board_type', board_type);
+  formData.append('condition', condition);
+
+  const response = await fetch(`${API_BASE_URL}/api/analysis/scan-sample`, {
+    method: 'POST',
+    body: formData,
+  });
+  if (!response.ok) {
+    throw new Error(`Failed to scan sample board: ${response.statusText}`);
+  }
+  return response.json();
+}
+
 export async function listRecentSessions(): Promise<{ sessions: any[]; total: number }> {
   const response = await fetch(`${API_BASE_URL}/api/analysis/sessions`);
   if (!response.ok) {
